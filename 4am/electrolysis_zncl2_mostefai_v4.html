@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>محاكاة التحليل الكهربائي البسيط لمحلول كلور الزنك - الأستاذ عبد اللطيف للفيزياء</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --primary: #0284c7;
+    --primary-hover: #0369a1;
+    --border: #e2e8f0;
+    --anode: #dc2626;
+    --cathode: #2563eb;
+    --zinc: #64748b;
+    --chlorine: #84cc16;
+    --solution: rgba(14, 165, 233, 0.14);
+    --badge-bg: linear-gradient(135deg, #0f172a, #1e3a8a);
+    --badge-text: #f8fafc;
+  }
+  [data-theme="dark"] {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #38bdf8;
+    --primary-hover: #0ea5e9;
+    --border: #334155;
+    --solution: rgba(56, 189, 248, 0.16);
+    --badge-bg: linear-gradient(135deg, #0284c7, #1d4ed8);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding: 14px;
+    transition: background 0.25s, color 0.25s;
+  }
+  .container {
+    max-width: 1220px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  header {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+  }
+  .title-block h1 {
+    font-size: 1.25rem;
+    color: var(--primary);
+    margin-bottom: 2px;
+  }
+  .title-block p {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .brand-watermark {
+    background: var(--badge-bg);
+    color: var(--badge-text);
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.22);
+  }
+  .brand-watermark .dot {
+    width: 9px;
+    height: 9px;
+    background: #38bdf8;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-outline {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-outline:hover { background: rgba(100,116,139,0.1); }
+  .btn-danger {
+    background: #dc2626;
+    color: #fff;
+  }
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 960px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    position: relative;
+  }
+  .card h2 {
+    font-size: 1.02rem;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .canvas-watermark {
+    position: absolute;
+    bottom: 10px;
+    left: 12px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: rgba(100, 116, 139, 0.75);
+    background: rgba(255,255,255,0.7);
+    padding: 2px 8px;
+    border-radius: 6px;
+    pointer-events: none;
+  }
+  [data-theme="dark"] .canvas-watermark {
+    background: rgba(15,23,42,0.75);
+    color: rgba(148, 163, 184, 0.85);
+  }
+  .sim-canvas-wrap {
+    position: relative;
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #f8fafc;
+  }
+  [data-theme="dark"] .sim-canvas-wrap {
+    background: #0b1120;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+  }
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .speed-control {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-right: auto;
+  }
+  .zoom-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  @media (max-width: 640px) {
+    .zoom-grid { grid-template-columns: 1fr; }
+  }
+  .zoom-box {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    background: rgba(148, 163, 184, 0.05);
+  }
+  .zoom-box h3 {
+    font-size: 0.9rem;
+    margin-bottom: 6px;
+    text-align: center;
+  }
+  .cathode-title { color: var(--cathode); }
+  .anode-title { color: var(--anode); }
+  .stage-label {
+    margin-top: 6px;
+    font-size: 0.78rem;
+    text-align: center;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 6px;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    margin-top: 6px;
+  }
+  .compare-table th, .compare-table td {
+    border: 1px solid var(--border);
+    padding: 6px 8px;
+    text-align: center;
+  }
+  .compare-table th {
+    background: rgba(2, 132, 199, 0.1);
+    color: var(--primary);
+  }
+  .eq-stepper {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .eq-step {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 11px;
+    background: rgba(148, 163, 184, 0.04);
+    opacity: 0.45;
+    transition: all 0.25s;
+  }
+  .eq-step.active {
+    opacity: 1;
+    border-color: var(--primary);
+    background: rgba(2, 132, 199, 0.07);
+    box-shadow: 0 2px 8px rgba(2, 132, 199, 0.1);
+  }
+  .eq-step .step-head {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 4px;
+  }
+  .formula {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-family: 'Courier New', monospace;
+    font-weight: 700;
+    font-size: 0.96rem;
+    text-align: center;
+    padding: 5px 8px;
+    background: var(--card);
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    margin: 4px 0;
+  }
+  .cancel {
+    text-decoration: line-through;
+    color: #ef4444;
+    font-weight: 700;
+  }
+  .step-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+    gap: 8px;
+  }
+  footer {
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--muted);
+    padding: 10px;
+    border-top: 1px solid var(--border);
+    margin-top: 4px;
+  }
+  footer strong {
+    color: var(--primary);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="title-block">
+      <h1>محاكاة التحليل الكهربائي البسيط لمحلول كلور الزنك (Zn²⁺ + 2Cl⁻)</h1>
+      <p>السنة الرابعة متوسط — المادة وتحولاتها | تفسير مجهري دقيق لحركة الشوارد والإلكترونات</p>
+    </div>
+    <div class="header-actions">
+      <div class="brand-watermark" aria-label="الأستاذ عبد اللطيف للفيزياء">
+        <span class="dot"></span>
+        <span>الأستاذ عبد اللطيف للفيزياء | واتساب: <span dir="ltr">0776374719</span></span>
+      </div>
+      <button class="btn-outline" id="themeBtn" type="button">الوضع الداكن</button>
+    </div>
+  </header>
+
+  <div class="main-grid">
+    <!-- Left / Main Simulation Column -->
+    <div class="card">
+      <h2>
+        <span>1. الدارة الكهربائية ووعاء التحليل (الفولطامتر)</span>
+        <span id="statusBadge" style="font-size:0.8rem; padding:3px 9px; border-radius:999px; background:#fee2e2; color:#b91c1c;">القاطعة مفتوحة</span>
+      </h2>
+
+      <div class="sim-canvas-wrap">
+        <canvas id="circuitCanvas" width="680" height="330"></canvas>
+        <div class="canvas-watermark">الأستاذ عبد اللطيف للفيزياء | واتساب: 0776374719</div>
+      </div>
+
+      <div class="controls-bar">
+        <button class="btn-primary" id="switchBtn" type="button">غلق القاطعة</button>
+        <button class="btn-outline" id="resetBtn" type="button">إعادة التعيين</button>
+        <label class="speed-control">
+          <span>سرعة المحاكاة:</span>
+          <input type="range" id="speedRange" min="0.25" max="2" step="0.25" value="1">
+          <span id="speedVal">1x</span>
+        </label>
+      </div>
+
+      <div class="legend">
+        <span class="legend-item"><span class="swatch" style="background:#3b82f6;"></span> شاردة الزنك Zn²⁺</span>
+        <span class="legend-item"><span class="swatch" style="background:#22c55e;"></span> شاردة الكلور Cl⁻</span>
+        <span class="legend-item"><span class="swatch" style="background:#f59e0b;"></span> إلكترون e⁻</span>
+        <span class="legend-item"><span class="swatch" style="background:#64748b;"></span> معدن الزنك Zn (s)</span>
+        <span class="legend-item"><span class="swatch" style="background:#a3e635; border:1px solid #4d7c0f;"></span> غاز الكلور Cl₂ (g)</span>
+      </div>
+
+      <div class="zoom-grid">
+        <div class="zoom-box">
+          <h3 class="cathode-title">🔍 مجهر المهبط (−) : اكتساب إلكترونات</h3>
+          <div class="sim-canvas-wrap">
+            <canvas id="cathodeZoom" width="300" height="175"></canvas>
+          </div>
+          <div class="stage-label" id="cathodeStageText">أغلق القاطعة لمشاهدة تحول شاردة Zn²⁺ إلى ذرة Zn</div>
+        </div>
+        <div class="zoom-box">
+          <h3 class="anode-title">🔍 مجهر المصعد (+) : فقدان إلكترونات</h3>
+          <div class="sim-canvas-wrap">
+            <canvas id="anodeZoom" width="300" height="175"></canvas>
+          </div>
+          <div class="stage-label" id="anodeStageText">أغلق القاطعة لمشاهدة تحول شاردتي 2Cl⁻ إلى جزيء Cl₂</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right / Educational Side Panel -->
+    <div style="display:flex; flex-direction:column; gap:14px;">
+      <div class="card">
+        <h2>2. الفرق بين الشاردة والذرة</h2>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>العنصر</th>
+              <th>الشاردة (في المحلول)</th>
+              <th>الذرة (بعد التحول)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>الزنك</strong></td>
+              <td><span dir="ltr">Zn²⁺</span> (موجبة، فاقدة لإلكترونين)</td>
+              <td><span dir="ltr">Zn</span> (متعادلة، تترسب كمعدن صلب)</td>
+            </tr>
+            <tr>
+              <td><strong>الكلور</strong></td>
+              <td><span dir="ltr">Cl⁻</span> (سالبة، مكتسبة لإلكترون)</td>
+              <td><span dir="ltr">Cl</span> (متعادلة، تتحد ذرتان لتشكل <span dir="ltr">Cl₂</span>)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>3. دليل كتابة المعادلات النصفية والإجمالية</h2>
+        <div class="eq-stepper" id="eqStepper">
+          <div class="eq-step active" data-step="0">
+            <div class="step-head">الخطوة 1: المعادلة النصفية عند المهبط (−)</div>
+            <div>تتجه شوارد الزنك الموجبة نحو المهبط، وتكتسب كل شاردة إلكترونين لتتحول إلى ذرة زنك صلبة:</div>
+            <div class="formula">Zn²⁺(aq) + 2e⁻ → Zn(s)</div>
+          </div>
+          <div class="eq-step" data-step="1">
+            <div class="step-head">الخطوة 2: المعادلة النصفية عند المصعد (+)</div>
+            <div>تتجه شوارد الكلور السالبة نحو المصعد، وتفقد كل شاردتين إلكترونين لتتحول إلى جزيء غاز الكلور:</div>
+            <div class="formula">2Cl⁻(aq) → Cl₂(g) + 2e⁻</div>
+          </div>
+          <div class="eq-step" data-step="2">
+            <div class="step-head">الخطوة 3: جمع المعادلتين وشطب الإلكترونات</div>
+            <div>نجمع طرفاً لطرف ونشطب الإلكترونات المتساوية في الطرفين:</div>
+            <div class="formula">Zn²⁺ + <span class="cancel">2e⁻</span> + 2Cl⁻ → Zn + Cl₂ + <span class="cancel">2e⁻</span></div>
+          </div>
+          <div class="eq-step" data-step="3">
+            <div class="step-head">الخطوة 4: المعادلة الإجمالية النهائية</div>
+            <div>نكتب المعادلة بالصيغة الشاردية مع الحالات الفيزيائية:</div>
+            <div class="formula">(Zn²⁺ + 2Cl⁻)(aq) → Zn(s) + Cl₂(g)</div>
+          </div>
+        </div>
+        <div class="step-nav">
+          <button class="btn-outline" id="prevStepBtn" type="button">السابق</button>
+          <span id="stepCounter" style="font-size:0.84rem; color:var(--muted); font-weight:600;">الخطوة 1 من 4</span>
+          <button class="btn-primary" id="nextStepBtn" type="button">التالي</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>4. ماذا نلاحظ في التجربة؟</h2>
+        <ul style="padding-right:18px; font-size:0.87rem; display:flex; flex-direction:column; gap:5px;">
+          <li><strong>عند غلق القاطعة:</strong> يتوهج المصباح وينحرف مؤشر الأمبيرمتر دلالة على مرور التيار الكهربائي.</li>
+          <li><strong>عند المهبط (−):</strong> ترسب طبقة رمادية من <strong>معدن الزنك (Zn)</strong>.</li>
+          <li><strong>عند المصعد (+):</strong> انطلاق فقاعات <strong>غاز الكلور (Cl₂)</strong> ذي اللون الأخضر المصفر والرائحة المميزة.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    تم التصميم والبرمجة التعليمية تحت إشراف: <strong>الأستاذ عبد اللطيف للفيزياء</strong> — واتساب: <span dir="ltr"><strong>0776374719</strong></span> | العلوم الفيزيائية والتكنولوجيا (الطور المتوسط)
+  </footer>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  try {
+    let isRunning = false;
+    let speed = 1;
+    let time = 0;
+    let depositLevel = 0;
+    let currentStep = 0;
+
+    const circuitCanvas = document.getElementById('circuitCanvas');
+    const cCtx = circuitCanvas.getContext('2d');
+    const cathodeCanvas = document.getElementById('cathodeZoom');
+    const kCtx = cathodeCanvas.getContext('2d');
+    const anodeCanvas = document.getElementById('anodeZoom');
+    const aCtx = anodeCanvas.getContext('2d');
+
+    const switchBtn = document.getElementById('switchBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const speedRange = document.getElementById('speedRange');
+    const speedVal = document.getElementById('speedVal');
+    const statusBadge = document.getElementById('statusBadge');
+    const themeBtn = document.getElementById('themeBtn');
+    const cathodeStageText = document.getElementById('cathodeStageText');
+    const anodeStageText = document.getElementById('anodeStageText');
+
+    // Theme toggle
+    themeBtn.addEventListener('click', function() {
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
+      themeBtn.textContent = dark ? 'الوضع الداكن' : 'الوضع الفاتح';
+    });
+
+    // Switch toggle
+    function toggleSwitch() {
+      isRunning = !isRunning;
+      if (isRunning) {
+        switchBtn.textContent = 'فتح القاطعة';
+        switchBtn.className = 'btn-danger';
+        statusBadge.textContent = 'القاطعة مغلقة (تيار يمر)';
+        statusBadge.style.background = '#dcfce7';
+        statusBadge.style.color = '#15803d';
+      } else {
+        switchBtn.textContent = 'غلق القاطعة';
+        switchBtn.className = 'btn-primary';
+        statusBadge.textContent = 'القاطعة مفتوحة';
+        statusBadge.style.background = '#fee2e2';
+        statusBadge.style.color = '#b91c1c';
+        cathodeStageText.textContent = 'أغلق القاطعة لمشاهدة تحول شاردة Zn²⁺ إلى ذرة Zn';
+        anodeStageText.textContent = 'أغلق القاطعة لمشاهدة تحول شاردتي 2Cl⁻ إلى جزيء Cl₂';
+      }
+    }
+    switchBtn.addEventListener('click', toggleSwitch);
+
+    // Click directly on switch area in canvas
+    circuitCanvas.addEventListener('click', function(e) {
+      const rect = circuitCanvas.getBoundingClientRect();
+      const scaleX = circuitCanvas.width / rect.width;
+      const scaleY = circuitCanvas.height / rect.height;
+      const x = (e.clientX - rect.left) * scaleX;
+      const y = (e.clientY - rect.top) * scaleY;
+      if (x >= 275 && x <= 335 && y >= 22 && y <= 78) {
+        toggleSwitch();
+      }
+    });
+
+    // Speed control
+    speedRange.addEventListener('input', function() {
+      speed = parseFloat(speedRange.value);
+      speedVal.textContent = speed + 'x';
+    });
+
+    // Equation stepper
+    const steps = Array.from(document.querySelectorAll('.eq-step'));
+    const stepCounter = document.getElementById('stepCounter');
+    function updateStepper() {
+      steps.forEach((s, idx) => s.classList.toggle('active', idx === currentStep));
+      stepCounter.textContent = 'الخطوة ' + (currentStep + 1) + ' من ' + steps.length;
+    }
+    document.getElementById('prevStepBtn').addEventListener('click', function() {
+      currentStep = (currentStep - 1 + steps.length) % steps.length;
+      updateStepper();
+    });
+    document.getElementById('nextStepBtn').addEventListener('click', function() {
+      currentStep = (currentStep + 1) % steps.length;
+      updateStepper();
+    });
+
+    // Ions & bubbles
+    let ions = [];
+    let bubbles = [];
+    let electrons = [];
+
+    function initParticles() {
+      ions = [];
+      bubbles = [];
+      electrons = [];
+      depositLevel = 0;
+      for (let i = 0; i < 6; i++) {
+        ions.push({ type: 'zn', x: 260 + Math.random() * 160, y: 175 + Math.random() * 105, vx: (Math.random()-0.5)*0.6, vy: (Math.random()-0.5)*0.5 });
+        ions.push({ type: 'cl', x: 260 + Math.random() * 160, y: 175 + Math.random() * 105, vx: (Math.random()-0.5)*0.6, vy: (Math.random()-0.5)*0.5 });
+      }
+      for (let i = 0; i < 14; i++) {
+        electrons.push({ t: i / 14 });
+      }
+    }
+    initParticles();
+
+    resetBtn.addEventListener('click', function() {
+      isRunning = false;
+      time = 0;
+      switchBtn.textContent = 'غلق القاطعة';
+      switchBtn.className = 'btn-primary';
+      statusBadge.textContent = 'القاطعة مفتوحة';
+      statusBadge.style.background = '#fee2e2';
+      statusBadge.style.color = '#b91c1c';
+      initParticles();
+    });
+
+    function getColors() {
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      return {
+        bg: dark ? '#0b1120' : '#f8fafc',
+        wire: dark ? '#cbd5e1' : '#334155',
+        text: dark ? '#f1f5f9' : '#0f172a',
+        muted: dark ? '#94a3b8' : '#64748b',
+        glass: dark ? '#64748b' : '#475569',
+        sol: dark ? 'rgba(56, 189, 248, 0.16)' : 'rgba(14, 165, 233, 0.16)',
+        panel: dark ? '#1e293b' : '#ffffff'
+      };
+    }
+
+    function drawCircuit() {
+      const col = getColors();
+      const w = circuitCanvas.width;
+      const h = circuitCanvas.height;
+      cCtx.clearRect(0, 0, w, h);
+      cCtx.fillStyle = col.bg;
+      cCtx.fillRect(0, 0, w, h);
+
+      // Wires
+      cCtx.strokeStyle = col.wire;
+      cCtx.lineWidth = 3.5;
+      cCtx.beginPath();
+      // Left branch (cathode -) up and right to Generator (-) at x=230
+      cCtx.moveTo(235, 190);
+      cCtx.lineTo(235, 52);
+      // Actually place Generator right in front of the switch on the top horizontal wire:
+      // Cathode (235, 52) -> Generator (-) at 252, Generator (+) at 266 -> Switch (280 to 325) -> Lamp (375) -> Ammeter (445) -> Anode (445, 190)
+      cCtx.lineTo(250, 52);
+      cCtx.moveTo(266, 52);
+      cCtx.lineTo(280, 52);
+      cCtx.moveTo(325, 52);
+      cCtx.lineTo(445, 52);
+      cCtx.lineTo(445, 190);
+      cCtx.stroke();
+
+      // Generator (Standard Symbol - الرمز النظامي: خط قصير سميك سالب (−) وخط طويل رفيع موجب (+))
+      cCtx.strokeStyle = col.wire;
+      // Negative plate (short, thick)
+      cCtx.lineWidth = 4.5;
+      cCtx.beginPath();
+      cCtx.moveTo(250, 38);
+      cCtx.lineTo(250, 66);
+      cCtx.stroke();
+      // Positive plate (long, thin)
+      cCtx.lineWidth = 2.5;
+      cCtx.beginPath();
+      cCtx.moveTo(266, 26);
+      cCtx.lineTo(266, 78);
+      cCtx.stroke();
+
+      cCtx.textAlign = 'center';
+      cCtx.fillStyle = '#2563eb';
+      cCtx.font = 'bold 16px Arial';
+      cCtx.fillText('−', 240, 32);
+      cCtx.fillStyle = '#dc2626';
+      cCtx.fillText('+', 274, 32);
+      cCtx.fillStyle = col.muted;
+      cCtx.font = '11px Arial';
+      cCtx.fillText('مولد', 258, 92);
+
+      // Switch (right after generator)
+      cCtx.strokeStyle = col.wire;
+      cCtx.lineWidth = 3.5;
+      cCtx.beginPath();
+      cCtx.arc(280, 52, 4, 0, Math.PI * 2);
+      cCtx.arc(325, 52, 4, 0, Math.PI * 2);
+      cCtx.fillStyle = '#0284c7';
+      cCtx.fill();
+      cCtx.beginPath();
+      cCtx.moveTo(280, 52);
+      if (isRunning) {
+        cCtx.lineTo(325, 52);
+      } else {
+        cCtx.lineTo(318, 30);
+      }
+      cCtx.stroke();
+      cCtx.fillStyle = col.muted;
+      cCtx.font = '12px Arial';
+      cCtx.fillText('قاطعة (انقر)', 303, 22);
+
+      // Lamp
+      const lx = 375, ly = 52;
+      if (isRunning) {
+        const grd = cCtx.createRadialGradient(lx, ly, 4, lx, ly, 34);
+        grd.addColorStop(0, 'rgba(250, 204, 21, 0.9)');
+        grd.addColorStop(1, 'rgba(250, 204, 21, 0)');
+        cCtx.fillStyle = grd;
+        cCtx.beginPath();
+        cCtx.arc(lx, ly, 34, 0, Math.PI * 2);
+        cCtx.fill();
+      }
+      cCtx.fillStyle = isRunning ? '#fef08a' : col.panel;
+      cCtx.strokeStyle = col.wire;
+      cCtx.lineWidth = 2.5;
+      cCtx.beginPath();
+      cCtx.arc(lx, ly, 18, 0, Math.PI * 2);
+      cCtx.fill();
+      cCtx.stroke();
+      cCtx.beginPath();
+      cCtx.moveTo(lx - 9, ly - 9);
+      cCtx.lineTo(lx + 9, ly + 9);
+      cCtx.moveTo(lx + 9, ly - 9);
+      cCtx.lineTo(lx - 9, ly + 9);
+      cCtx.stroke();
+
+      // Ammeter
+      cCtx.fillStyle = col.panel;
+      cCtx.beginPath();
+      cCtx.arc(445, 95, 22, 0, Math.PI * 2);
+      cCtx.fill();
+      cCtx.stroke();
+      cCtx.fillStyle = col.text;
+      cCtx.font = 'bold 12px Arial';
+      cCtx.fillText('A', 445, 92);
+      cCtx.fillStyle = isRunning ? '#16a34a' : col.muted;
+      cCtx.font = 'bold 11px Arial';
+      cCtx.fillText(isRunning ? '1.5A' : '0.0A', 445, 108);
+
+      // Electrolytic beaker
+      cCtx.fillStyle = col.sol;
+      cCtx.fillRect(195, 165, 290, 128);
+      cCtx.strokeStyle = col.glass;
+      cCtx.lineWidth = 3;
+      cCtx.beginPath();
+      cCtx.moveTo(195, 145);
+      cCtx.lineTo(195, 293);
+      cCtx.lineTo(485, 293);
+      cCtx.lineTo(485, 145);
+      cCtx.stroke();
+
+      // Electrodes (Graphite)
+      // Cathode (-)
+      cCtx.fillStyle = '#334155';
+      cCtx.fillRect(225, 145, 20, 130);
+      // Zinc deposit on cathode
+      if (depositLevel > 0) {
+        cCtx.fillStyle = '#94a3b8';
+        cCtx.fillRect(221, 185, depositLevel, 88);
+        cCtx.fillRect(245, 185, depositLevel, 88);
+      }
+      cCtx.fillStyle = '#2563eb';
+      cCtx.font = 'bold 13px Arial';
+      cCtx.fillText('المهبط (−)', 235, 315);
+
+      // Anode (+)
+      cCtx.fillStyle = '#334155';
+      cCtx.fillRect(435, 145, 20, 130);
+      cCtx.fillStyle = '#dc2626';
+      cCtx.fillText('المصعد (+)', 445, 315);
+
+      // Solution label
+      cCtx.fillStyle = col.muted;
+      cCtx.font = 'bold 12px Arial';
+      cCtx.fillText('محلول كلور الزنك (Zn²⁺ + 2Cl⁻)', 340, 282);
+
+      // Move & draw ions
+      ions.forEach(ion => {
+        if (isRunning) {
+          if (ion.type === 'zn') {
+            ion.x -= 0.75 * speed;
+            if (ion.x <= 250) {
+              ion.x = 320 + Math.random() * 90;
+              ion.y = 178 + Math.random() * 90;
+              if (depositLevel < 8) depositLevel += 0.25;
+            }
+          } else {
+            ion.x += 0.75 * speed;
+            if (ion.x >= 430) {
+              bubbles.push({ x: 432 + Math.random() * 14, y: ion.y, r: 3 + Math.random() * 3 });
+              ion.x = 260 + Math.random() * 100;
+              ion.y = 178 + Math.random() * 90;
+            }
+          }
+        } else {
+          ion.x += ion.vx;
+          ion.y += ion.vy;
+          if (ion.x < 258 || ion.x > 422) ion.vx *= -1;
+          if (ion.y < 176 || ion.y > 266) ion.vy *= -1;
+        }
+
+        cCtx.beginPath();
+        cCtx.arc(ion.x, ion.y, 11, 0, Math.PI * 2);
+        cCtx.fillStyle = ion.type === 'zn' ? '#3b82f6' : '#22c55e';
+        cCtx.fill();
+        cCtx.fillStyle = '#fff';
+        cCtx.font = 'bold 9px Arial';
+        cCtx.textAlign = 'center';
+        cCtx.textBaseline = 'middle';
+        cCtx.fillText(ion.type === 'zn' ? 'Zn²⁺' : 'Cl⁻', ion.x, ion.y);
+      });
+
+      // Draw rising chlorine bubbles at anode
+      bubbles.forEach(b => {
+        if (isRunning) b.y -= 0.9 * speed;
+        cCtx.beginPath();
+        cCtx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        cCtx.fillStyle = 'rgba(163, 230, 53, 0.85)';
+        cCtx.fill();
+        cCtx.strokeStyle = '#4d7c0f';
+        cCtx.lineWidth = 1;
+        cCtx.stroke();
+      });
+      bubbles = bubbles.filter(b => b.y > 152);
+
+      // Animated electrons on external circuit
+      if (isRunning) {
+        electrons.forEach(el => {
+          el.t = (el.t + 0.004 * speed) % 1;
+          const pos = getWirePoint(el.t);
+          cCtx.beginPath();
+          cCtx.arc(pos.x, pos.y, 4.5, 0, Math.PI * 2);
+          cCtx.fillStyle = '#f59e0b';
+          cCtx.fill();
+        });
+      }
+      cCtx.textBaseline = 'alphabetic';
+    }
+
+    function getWirePoint(t) {
+      // Electrons go from anode (+) -> up -> left through lamp/switch -> generator -> cathode (-)
+      if (t < 0.28) {
+        const p = t / 0.28;
+        return { x: 445, y: 190 - p * 138 };
+      } else if (t < 0.72) {
+        const p = (t - 0.28) / 0.44;
+        return { x: 445 - p * 210, y: 52 };
+      } else {
+        const p = (t - 0.72) / 0.28;
+        return { x: 235, y: 52 + p * 138 };
+      }
+    }
+
+    function drawCathodeZoom() {
+      const col = getColors();
+      const w = cathodeCanvas.width, h = cathodeCanvas.height;
+      kCtx.clearRect(0, 0, w, h);
+      kCtx.fillStyle = col.bg;
+      kCtx.fillRect(0, 0, w, h);
+
+      // Electrode wall on left
+      kCtx.fillStyle = '#334155';
+      kCtx.fillRect(0, 0, 56, h);
+      kCtx.fillStyle = '#94a3b8';
+      kCtx.fillRect(56, 0, 12, h);
+      kCtx.fillStyle = '#fff';
+      kCtx.font = 'bold 12px Arial';
+      kCtx.textAlign = 'center';
+      kCtx.fillText('المهبط', 28, 22);
+      kCtx.fillText('(−)', 28, 38);
+
+      const cycle = (time * 0.45) % 4;
+      if (!isRunning) {
+        kCtx.fillStyle = '#3b82f6';
+        kCtx.beginPath();
+        kCtx.arc(210, 95, 22, 0, Math.PI * 2);
+        kCtx.fill();
+        kCtx.fillStyle = '#fff';
+        kCtx.font = 'bold 13px Arial';
+        kCtx.fillText('Zn²⁺', 210, 99);
+        return;
+      }
+
+      if (cycle < 1.3) {
+        const p = cycle / 1.3;
+        const x = 230 - p * 120;
+        kCtx.fillStyle = '#3b82f6';
+        kCtx.beginPath();
+        kCtx.arc(x, 95, 22, 0, Math.PI * 2);
+        kCtx.fill();
+        kCtx.fillStyle = '#fff';
+        kCtx.font = 'bold 13px Arial';
+        kCtx.fillText('Zn²⁺', x, 99);
+        cathodeStageText.textContent = '1) وصول شاردة الزنك Zn²⁺ نحو المهبط (−)';
+      } else if (cycle < 2.6) {
+        const p = (cycle - 1.3) / 1.3;
+        kCtx.fillStyle = '#3b82f6';
+        kCtx.beginPath();
+        kCtx.arc(110, 95, 22, 0, Math.PI * 2);
+        kCtx.fill();
+        kCtx.fillStyle = '#fff';
+        kCtx.font = 'bold 13px Arial';
+        kCtx.fillText('Zn²⁺', 110, 99);
+
+        // Two electrons moving out from cathode
+        const ex = 40 + p * 60;
+        kCtx.fillStyle = '#f59e0b';
+        kCtx.beginPath();
+        kCtx.arc(ex, 80, 7, 0, Math.PI * 2);
+        kCtx.arc(ex, 110, 7, 0, Math.PI * 2);
+        kCtx.fill();
+        kCtx.fillStyle = '#000';
+        kCtx.font = 'bold 9px Arial';
+        kCtx.fillText('e⁻', ex, 83);
+        kCtx.fillText('e⁻', ex, 113);
+        cathodeStageText.textContent = '2) تكتسب الشاردة إلكترونين (2e⁻) من المهبط';
+      } else {
+        const p = (cycle - 2.6) / 1.4;
+        const x = 110 - p * 26;
+        kCtx.fillStyle = '#64748b';
+        kCtx.beginPath();
+        kCtx.arc(x, 95, 22, 0, Math.PI * 2);
+        kCtx.fill();
+        kCtx.strokeStyle = '#cbd5e1';
+        kCtx.lineWidth = 2;
+        kCtx.stroke();
+        kCtx.fillStyle = '#fff';
+        kCtx.font = 'bold 13px Arial';
+        kCtx.fillText('Zn', x, 99);
+        cathodeStageText.textContent = '3) تتحول إلى ذرة زنك متعادلة Zn تترسب كمعدن صلب';
+      }
+    }
+
+    function drawAnodeZoom() {
+      const col = getColors();
+      const w = anodeCanvas.width, h = anodeCanvas.height;
+      aCtx.clearRect(0, 0, w, h);
+      aCtx.fillStyle = col.bg;
+      aCtx.fillRect(0, 0, w, h);
+
+      // Electrode wall on right
+      aCtx.fillStyle = '#334155';
+      aCtx.fillRect(w - 56, 0, 56, h);
+      aCtx.fillStyle = '#fff';
+      aCtx.font = 'bold 12px Arial';
+      aCtx.textAlign = 'center';
+      aCtx.fillText('المصعد', w - 28, 22);
+      aCtx.fillText('(+)', w - 28, 38);
+
+      const cycle = (time * 0.45) % 4;
+      if (!isRunning) {
+        aCtx.fillStyle = '#22c55e';
+        aCtx.beginPath();
+        aCtx.arc(90, 70, 18, 0, Math.PI * 2);
+        aCtx.arc(90, 118, 18, 0, Math.PI * 2);
+        aCtx.fill();
+        aCtx.fillStyle = '#fff';
+        aCtx.font = 'bold 12px Arial';
+        aCtx.fillText('Cl⁻', 90, 74);
+        aCtx.fillText('Cl⁻', 90, 122);
+        return;
+      }
+
+      if (cycle < 1.3) {
+        const p = cycle / 1.3;
+        const x = 70 + p * 125;
+        aCtx.fillStyle = '#22c55e';
+        aCtx.beginPath();
+        aCtx.arc(x, 70, 18, 0, Math.PI * 2);
+        aCtx.arc(x, 118, 18, 0, Math.PI * 2);
+        aCtx.fill();
+        aCtx.fillStyle = '#fff';
+        aCtx.font = 'bold 12px Arial';
+        aCtx.fillText('Cl⁻', x, 74);
+        aCtx.fillText('Cl⁻', x, 122);
+        anodeStageText.textContent = '1) وصول شاردتي الكلور 2Cl⁻ نحو المصعد (+)';
+      } else if (cycle < 2.6) {
+        const p = (cycle - 1.3) / 1.3;
+        aCtx.fillStyle = '#22c55e';
+        aCtx.beginPath();
+        aCtx.arc(195, 70, 18, 0, Math.PI * 2);
+        aCtx.arc(195, 118, 18, 0, Math.PI * 2);
+        aCtx.fill();
+        aCtx.fillStyle = '#fff';
+        aCtx.font = 'bold 12px Arial';
+        aCtx.fillText('Cl', 195, 74);
+        aCtx.fillText('Cl', 195, 122);
+
+        // Electrons moving into anode
+        const ex = 212 + p * 55;
+        aCtx.fillStyle = '#f59e0b';
+        aCtx.beginPath();
+        aCtx.arc(ex, 70, 7, 0, Math.PI * 2);
+        aCtx.arc(ex, 118, 7, 0, Math.PI * 2);
+        aCtx.fill();
+        aCtx.fillStyle = '#000';
+        aCtx.font = 'bold 9px Arial';
+        aCtx.fillText('e⁻', ex, 73);
+        aCtx.fillText('e⁻', ex, 121);
+        anodeStageText.textContent = '2) تفقد كل شاردة إلكتروناً لتصبح ذرة Cl متعادلة';
+      } else {
+        const p = (cycle - 2.6) / 1.4;
+        const yCenter = 94 - p * 42;
+        aCtx.fillStyle = '#84cc16';
+        aCtx.beginPath();
+        aCtx.arc(178, yCenter, 19, 0, Math.PI * 2);
+        aCtx.arc(204, yCenter, 19, 0, Math.PI * 2);
+        aCtx.fill();
+        aCtx.strokeStyle = '#3f6212';
+        aCtx.lineWidth = 2;
+        aCtx.stroke();
+        aCtx.fillStyle = '#0f172a';
+        aCtx.font = 'bold 12px Arial';
+        aCtx.fillText('Cl₂', 191, yCenter + 4);
+        anodeStageText.textContent = '3) تتحد الذرتان لتشكيل جزيء غاز الكلور Cl₂ يصعد كفقاعة';
+      }
+    }
+
+    function animate() {
+      if (isRunning) time += 0.03 * speed;
+      drawCircuit();
+      drawCathodeZoom();
+      drawAnodeZoom();
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+  } catch (err) {
+    console.error('Simulation error:', err);
+  }
+});
+</script>
+</body>
+</html>
