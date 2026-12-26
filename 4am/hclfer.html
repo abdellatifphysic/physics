@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محاكاة مخبرية: تفاعل حمض كلور الماء مع الحديد</title>
+    <!-- استدعاء خط Cairo من Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- استدعاء Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        labBlue: '#0f4c81',
+                        labTeal: '#0d9488',
+                        labBg: '#f4f7fb',
+                        ironGreen: '#86efac',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f4f7fb;
+            color: #1e293b;
+        }
+
+        /* حركة الفقاعات الغازية (H2) */
+        @keyframes riseBubble {
+            0% {
+                transform: translateY(0) scale(0.5);
+                opacity: 0;
+            }
+            20% {
+                opacity: 0.9;
+            }
+            80% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-170px) scale(1.1);
+                opacity: 0;
+            }
+        }
+
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(14, 165, 233, 0.4);
+            pointer-events: none;
+            animation: riseBubble linear infinite;
+        }
+
+        /* حركة سكب المحلول */
+        @keyframes pourStream {
+            0% { height: 0; opacity: 0; }
+            20% { height: 140px; opacity: 1; }
+            80% { height: 140px; opacity: 1; }
+            100% { height: 0; opacity: 0; }
+        }
+
+        .pouring-stream {
+            animation: pourStream 2s ease-in-out forwards;
+        }
+
+        /* حركة إمالة دورق الحمض */
+        @keyframes tiltBeaker {
+            0% { transform: rotate(0deg) translate(0, 0); opacity: 0; }
+            15% { opacity: 1; }
+            30% { transform: rotate(-55deg) translate(-25px, 15px); opacity: 1; }
+            75% { transform: rotate(-55deg) translate(-25px, 15px); opacity: 1; }
+            100% { transform: rotate(0deg) translate(0, 0); opacity: 0; }
+        }
+
+        .animate-tilt-beaker {
+            animation: tiltBeaker 2.2s ease-in-out forwards;
+        }
+
+        /* حركة عود الثقاب */
+        @keyframes moveMatch {
+            0% { transform: translate(110px, -60px) rotate(15deg); opacity: 0; }
+            25% { opacity: 1; }
+            50% { transform: translate(18px, -15px) rotate(-10deg); opacity: 1; }
+            75% { transform: translate(18px, -15px) rotate(-10deg); opacity: 1; }
+            100% { transform: translate(110px, -60px) rotate(15deg); opacity: 0; }
+        }
+
+        .animate-match {
+            animation: moveMatch 2.8s ease-in-out forwards;
+        }
+
+        /* وميض الفرقعة */
+        @keyframes popFlash {
+            0% { transform: scale(0.2); opacity: 0; }
+            30% { transform: scale(1.6); opacity: 1; }
+            60% { transform: scale(1.2); opacity: 0.9; }
+            100% { transform: scale(2); opacity: 0; }
+        }
+
+        .animate-pop-flash {
+            animation: popFlash 0.7s ease-out forwards;
+        }
+
+        /* حركة سقوط القطرات في التجربة 2 */
+        @keyframes dropFall {
+            0% { transform: translateY(0); opacity: 1; }
+            85% { transform: translateY(105px); opacity: 1; }
+            100% { transform: translateY(115px); opacity: 0; }
+        }
+
+        .drop {
+            position: absolute;
+            width: 8px;
+            height: 12px;
+            border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+            animation: dropFall 0.8s ease-in forwards;
+        }
+
+        /* انتقال سلس للألوان */
+        .smooth-color {
+            transition: background-color 2.5s ease-in-out, opacity 2s ease-in-out;
+        }
+
+        /* تنسيق المعادلات العلمية من اليسار لليمين */
+        .chem-eq {
+            direction: ltr;
+            unicode-bidi: isolate;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            letter-spacing: 0.5px;
+        }
+
+        /* شريط التمرير */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+        /* تبويبات نشطة */
+        .tab-btn.active {
+            background-color: #0f4c81;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(15, 76, 129, 0.25);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 1. الشريط العلوي (Header) -->
+    <header class="bg-gradient-to-l from-sky-900 via-blue-900 to-slate-900 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-3 sm:py-4 flex flex-col md:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3 text-center md:text-right">
+                <div class="bg-white/10 p-2.5 rounded-2xl border border-white/20 backdrop-blur-sm">
+                    <svg class="w-8 h-8 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl md:text-2xl font-extrabold tracking-tight">
+                        تفاعل محلول حمضي مع معدن
+                    </h1>
+                    <p class="text-xs sm:text-sm text-sky-200 font-medium">
+                        حمض كلور الماء (H⁺, Cl⁻) مع الحديد (Fe) • السنة الرابعة متوسط (المنهج الجزائري)
+                    </p>
+                    <div class="mt-1.5 inline-flex items-center gap-1.5 bg-emerald-500/20 border border-emerald-400/40 rounded-full px-3 py-0.5 text-xs font-bold text-emerald-200 shadow-sm">
+                        <span>👨‍🏫</span>
+                        <span>الأستاذ عبد اللطيف للفيزياء</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- تذكير مرئي بقواعد الأمن والسلامة المخبرية -->
+            <div class="flex items-center gap-2 bg-amber-500/20 border border-amber-400/40 rounded-xl px-3 py-1.5 text-xs sm:text-sm">
+                <span class="font-bold text-amber-300 hidden sm:inline">السلامة المخبرية:</span>
+                <div class="flex items-center gap-1.5 bg-white/10 px-2 py-1 rounded-lg" title="ارتداء النظارات الواقية">
+                    <span class="text-base">🥽</span>
+                    <span class="font-semibold text-white">نظارات واقية</span>
+                </div>
+                <div class="flex items-center gap-1.5 bg-white/10 px-2 py-1 rounded-lg" title="ارتداء القفازات">
+                    <span class="text-base">🧤</span>
+                    <span class="font-semibold text-white">قفازات</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- شريط التنقل بين الأقسام (Tabs) -->
+    <nav class="bg-white border-b border-slate-200 shadow-sm sticky top-[76px] md:top-[84px] z-40">
+        <div class="max-w-7xl mx-auto px-3 py-2 flex overflow-x-auto gap-2 no-scrollbar">
+            <button onclick="switchTab('intro')" id="tab-intro" class="tab-btn active whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 transition-all flex items-center gap-2">
+                <span>💡</span> الوضعية الجزئية
+            </button>
+            <button onclick="switchTab('exp1')" id="tab-exp1" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 transition-all flex items-center gap-2">
+                <span>🧪</span> التجربة 1: التفاعل مع الحديد
+            </button>
+            <button onclick="switchTab('exp2')" id="tab-exp2" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 transition-all flex items-center gap-2">
+                <span>🔬</span> التجربة 2: الكشف عن النواتج
+            </button>
+            <button onclick="switchTab('equations')" id="tab-equations" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 transition-all flex items-center gap-2">
+                <span>⚖️</span> المعادلات وإرساء الموارد
+            </button>
+            <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 transition-all flex items-center gap-2">
+                <span>✍️</span> تقويم الموارد (الزنك)
+            </button>
+        </div>
+    </nav>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+
+        <!-- 2. قسم الوضعية الجزئية -->
+        <section id="section-intro" class="tab-section space-y-6">
+            <div class="bg-white rounded-3xl shadow-md border border-slate-200 overflow-hidden">
+                <div class="bg-gradient-to-l from-sky-700 to-blue-800 px-6 py-4 text-white flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">🧴</span>
+                        <h2 class="text-xl font-bold">الوضعية الجزئية</h2>
+                    </div>
+                    <span class="text-xs bg-white/20 px-3 py-1 rounded-full font-semibold">انطلاقة الدرس</span>
+                </div>
+                <div class="p-6 space-y-6">
+                    <div class="bg-amber-50 border-r-4 border-amber-500 p-5 rounded-2xl text-slate-800 leading-relaxed text-base sm:text-lg font-medium shadow-sm">
+                        «تُباع المحاليل الشاردية في قوارير بلاستيكية أو زجاجية لاستعمالها في التنظيف أو تسريح المجاري أو كمبيد... إلخ.»
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <!-- سؤال 1 -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 flex flex-col justify-between gap-4 hover:shadow-md transition-shadow">
+                            <div>
+                                <div class="flex items-center gap-2 text-labBlue font-bold text-lg mb-2">
+                                    <span class="bg-labBlue text-white w-7 h-7 rounded-full flex items-center justify-center text-sm">1</span>
+                                    قدّم طريقةً للتعرّف على الأفراد المكوّنة لها.
+                                </div>
+                                <p class="text-slate-600 text-sm">كيف يمكننا في المخبر معرفة الشوارد أو الغازات الموجودة أو الناتجة؟</p>
+                            </div>
+                            <div>
+                                <button onclick="toggleAnswer('ans1')" class="w-full py-2.5 px-4 bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold rounded-xl transition-colors flex items-center justify-center gap-2">
+                                    <span>👁️</span> إظهار / إخفاء الإجابة
+                                </button>
+                                <div id="ans1" class="hidden mt-3 p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-950 text-sm leading-relaxed font-semibold">
+                                    يتم التعرّف على الأفراد الكيميائية المكوّنة للمحاليل الشاردية باستعمال <strong>الكواشف المناسبة</strong> (مثل نترات الفضة AgNO₃ للكشف عن شوارد الكلور Cl⁻، وهيدروكسيد الصوديوم NaOH للكشف عن شوارد الحديد الثنائي Fe²⁺)، أو بطرق فيزيائية وكيميائية مثل تقريب عود ثقاب مشتعل للكشف عن غاز الهيدروجين H₂.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- سؤال 2 -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 flex flex-col justify-between gap-4 hover:shadow-md transition-shadow">
+                            <div>
+                                <div class="flex items-center gap-2 text-labBlue font-bold text-lg mb-2">
+                                    <span class="bg-labBlue text-white w-7 h-7 rounded-full flex items-center justify-center text-sm">2</span>
+                                    بيّن سبب عدم وضع المحاليل الشاردية في أوانٍ معدنية.
+                                </div>
+                                <p class="text-slate-600 text-sm">لماذا نستخدم البلاستيك والزجاج لحفظ حمض كلور الماء ومحاليل التنظيف؟</p>
+                            </div>
+                            <div>
+                                <button onclick="toggleAnswer('ans2')" class="w-full py-2.5 px-4 bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold rounded-xl transition-colors flex items-center justify-center gap-2">
+                                    <span>👁️</span> إظهار / إخفاء الإجابة
+                                </button>
+                                <div id="ans2" class="hidden mt-3 p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-950 text-sm leading-relaxed font-semibold">
+                                    لأن بعض المحاليل الشاردية (وخاصة الحمضية مثل حمض كلور الماء) <strong>تتفاعل مع المعادن</strong> (مثل الحديد، الزنك، الألمنيوم) فتتسبب في تآكل الأواني المعدنية وتغيّر طبيعة المحلول، مما قد يشكّل خطراً بسبب انطلاق غاز ثنائي الهيدروجين H₂ القابل للانفجار. بينما لا تتفاعل مع الزجاج أو البلاستيك.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-center pt-2">
+                        <button onclick="switchTab('exp1')" class="bg-labBlue hover:bg-sky-800 text-white font-bold px-8 py-3 rounded-2xl shadow-lg hover:shadow-xl transition-all flex items-center gap-2 text-base">
+                            <span>🚀</span> الانتقال إلى المختبر التفاعلي (التجربة 1)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. المختبر التفاعلي - التجربة 1: تفاعل حمض كلور الماء مع الحديد -->
+        <section id="section-exp1" class="tab-section hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- مساحة التجربة البصرية -->
+                <div class="lg:col-span-8 bg-white rounded-3xl shadow-md border border-slate-200 p-5 sm:p-6 flex flex-col">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
+                            <span class="bg-sky-100 text-labBlue p-1.5 rounded-lg">🧪</span>
+                            التجربة 01: تفاعل حمض كلور الماء مع برادة الحديد
+                        </h2>
+                        <span id="exp1-status-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-600">
+                            الحالة: جاهز للتجربة
+                        </span>
+                    </div>
+
+                    <!-- منصة المختبر التفاعلية -->
+                    <div class="relative bg-gradient-to-b from-sky-50/70 to-slate-100 rounded-2xl border-2 border-slate-200 h-[370px] sm:h-[400px] flex items-end justify-center pb-8 overflow-hidden select-none">
+                        <!-- شبكة خلفية مخبرية خفيفة -->
+                        <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(#64748b 1px, transparent 1px); background-size: 20px 20px;"></div>
+
+                        <!-- حامل الطاولة -->
+                        <div class="absolute bottom-0 left-0 right-0 h-8 bg-gradient-to-t from-slate-300 to-slate-200 border-t-2 border-slate-400"></div>
+
+                        <!-- دورق حمض كلور الماء (متحرك أثناء السكب) -->
+                        <div id="hcl-beaker" class="absolute top-8 right-1/2 translate-x-28 opacity-0 pointer-events-none z-20 origin-bottom-left">
+                            <div class="w-16 h-20 bg-white/80 border-2 border-slate-400 rounded-b-xl rounded-t-sm relative overflow-hidden shadow-md">
+                                <div class="absolute bottom-0 left-0 right-0 h-12 bg-amber-100/80 border-t border-amber-300"></div>
+                                <div class="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-slate-700 chem-eq">HCl</div>
+                            </div>
+                        </div>
+
+                        <!-- تيار السكب -->
+                        <div id="pour-stream" class="absolute top-[74px] left-1/2 -translate-x-1/2 w-2.5 bg-sky-200/80 rounded-full opacity-0 z-10 pointer-events-none"></div>
+
+                        <!-- عود الثقاب المشتعل -->
+                        <div id="matchstick" class="absolute top-[70px] left-1/2 opacity-0 pointer-events-none z-30 flex items-center">
+                            <!-- اللهب -->
+                            <div id="match-flame" class="w-4 h-7 bg-gradient-to-t from-red-500 via-orange-400 to-yellow-200 rounded-full -ml-1 shadow-[0_0_15px_rgba(251,146,60,0.9)]"></div>
+                            <!-- رأس العود -->
+                            <div class="w-3 h-3 bg-red-800 rounded-full"></div>
+                            <!-- جسم العود الخشبي -->
+                            <div class="w-24 h-2 bg-amber-700 rounded-r-sm shadow"></div>
+                        </div>
+
+                        <!-- وميض الفرقعة -->
+                        <div id="pop-flash" class="hidden absolute top-[55px] left-1/2 -translate-x-1/2 z-40 pointer-events-none">
+                            <div class="w-20 h-20 rounded-full bg-gradient-to-r from-yellow-300 via-orange-400 to-red-400 opacity-90 flex items-center justify-center shadow-[0_0_30px_rgba(251,191,36,0.9)]">
+                                <span class="text-white font-black text-sm">بووم!</span>
+                            </div>
+                        </div>
+
+                        <!-- نص نتيجة الفرقعة فوق الأنبوب -->
+                        <div id="pop-label" class="hidden absolute top-4 left-1/2 -translate-x-1/2 z-40 bg-emerald-600 text-white px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold shadow-lg whitespace-nowrap">
+                            فرقعة خفيفة ← وجود غاز ثنائي الهيدروجين H₂
+                        </div>
+
+                        <!-- المحرار الجانبي (Thermometer) -->
+                        <div class="absolute left-6 sm:left-16 bottom-8 flex flex-col items-center z-10">
+                            <div class="bg-white border-2 border-slate-300 rounded-full px-2 py-0.5 text-xs font-extrabold text-rose-600 shadow-sm mb-2">
+                                <span id="temp-value">20</span> °C
+                            </div>
+                            <div class="w-6 h-44 bg-white/90 border-2 border-slate-400 rounded-t-full relative flex justify-center p-1 shadow-inner">
+                                <div class="w-2.5 h-full bg-slate-200 rounded-t-full relative overflow-hidden">
+                                    <!-- سائل الزئبق / الكحول الأحمر -->
+                                    <div id="thermo-mercury" class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-rose-600 to-red-400 transition-all duration-1000 rounded-t-full" style="height: 28%;"></div>
+                                </div>
+                            </div>
+                            <div class="w-10 h-10 -mt-2 rounded-full bg-rose-600 border-2 border-slate-400 shadow-md flex items-center justify-center">
+                                <div class="w-4 h-4 rounded-full bg-white/30 -mt-2 -ml-2"></div>
+                            </div>
+                            <span class="text-[11px] font-bold text-slate-600 mt-1">المحرار</span>
+                        </div>
+
+                        <!-- أنبوب الاختبار الرئيسي -->
+                        <div class="relative z-10 flex flex-col items-center">
+                            <!-- شفة الأنبوب -->
+                            <div class="w-24 h-3 bg-white/70 border-2 border-slate-400 rounded-full shadow-sm z-20"></div>
+                            <!-- جسم الأنبوب -->
+                            <div id="tube1-body" class="w-20 h-56 -mt-1 bg-white/40 border-x-2 border-b-2 border-slate-400 rounded-b-full relative overflow-hidden backdrop-blur-[1px] shadow-xl">
+                                <!-- المحلول داخل الأنبوب -->
+                                <div id="tube1-liquid" class="absolute bottom-0 left-0 right-0 h-0 smooth-color bg-sky-100/70 border-t border-sky-200/80 transition-all duration-1000"></div>
+
+                                <!-- حاوية الفقاعات الغازية -->
+                                <div id="bubbles-container" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+                                <!-- برادة الحديد (Fe) في الأسفل -->
+                                <div id="iron-filings" class="absolute bottom-2 left-1/2 -translate-x-1/2 flex flex-wrap justify-center gap-0.5 w-14 smooth-color opacity-100">
+                                    <span class="w-2.5 h-1.5 bg-slate-700 rounded-full rotate-12"></span>
+                                    <span class="w-3 h-2 bg-slate-800 rounded-sm -rotate-12"></span>
+                                    <span class="w-2 h-2 bg-slate-600 rounded-full"></span>
+                                    <span class="w-3 h-1.5 bg-slate-700 rounded-full rotate-45"></span>
+                                    <span class="w-2.5 h-2 bg-slate-800 rounded-sm"></span>
+                                    <span class="w-2 h-1.5 bg-slate-600 rounded-full -rotate-45"></span>
+                                    <span class="w-3 h-2 bg-slate-700 rounded-sm rotate-12"></span>
+                                    <span class="w-2.5 h-1.5 bg-slate-800 rounded-full"></span>
+                                    <span class="w-2 h-2 bg-slate-700 rounded-full"></span>
+                                    <span class="w-3 h-1.5 bg-slate-600 rounded-sm -rotate-12"></span>
+                                    <span class="w-2 h-1.5 bg-slate-800 rounded-full rotate-45"></span>
+                                    <span class="w-2.5 h-2 bg-slate-700 rounded-sm"></span>
+                                </div>
+
+                                <!-- لمعان الزجاج -->
+                                <div class="absolute top-2 bottom-4 right-2 w-1.5 bg-white/60 rounded-full pointer-events-none"></div>
+                            </div>
+                            <span class="text-xs font-bold text-slate-700 mt-2 bg-white/80 px-2.5 py-0.5 rounded-full border border-slate-300 shadow-sm">
+                                برادة الحديد <span class="chem-eq font-extrabold">(Fe)</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- أزرار التحكم بالتجربة -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5">
+                        <button id="btn-pour" onclick="pourAcid()" class="bg-sky-600 hover:bg-sky-700 active:scale-95 text-white font-bold py-3 px-4 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 text-sm">
+                            <span>🫗</span> سكب حمض كلور الماء (H⁺, Cl⁻)
+                        </button>
+                        <button id="btn-match" onclick="bringMatch()" disabled class="bg-orange-500 hover:bg-orange-600 disabled:bg-slate-300 disabled:cursor-not-allowed active:scale-95 text-white font-bold py-3 px-4 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 text-sm">
+                            <span>🔥</span> تقريب عود ثقاب مشتعل
+                        </button>
+                        <button onclick="resetExp1()" class="bg-slate-200 hover:bg-slate-300 active:scale-95 text-slate-800 font-bold py-3 px-4 rounded-xl transition-all flex items-center justify-center gap-2 text-sm">
+                            <span>🔄</span> إعادة التجربة
+                        </button>
+                    </div>
+                </div>
+
+                <!-- لوحة الملاحظات الجانبية -->
+                <div class="lg:col-span-4 bg-white rounded-3xl shadow-md border border-slate-200 p-5 sm:p-6 flex flex-col">
+                    <h3 class="text-lg font-bold text-labBlue mb-4 flex items-center gap-2 pb-2 border-b border-slate-100">
+                        <span>📋</span> لوحة الملاحظات والتفسير
+                    </h3>
+                    <div id="exp1-notes" class="space-y-3 flex-1 overflow-y-auto text-sm">
+                        <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-600">
+                            اضغط على زر <strong>«سكب حمض كلور الماء»</strong> لبدء التفاعل وملاحظة التغيرات التي تطرأ على الأنبوب.
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-4 border-t border-slate-100">
+                        <button onclick="switchTab('exp2')" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow transition-colors flex items-center justify-center gap-2 text-sm">
+                            <span>🔬</span> الانتقال للكشف عن النواتج (التجربة 2)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. المختبر التفاعلي - التجربة 2: الكشف عن نواتج التفاعل -->
+        <section id="section-exp2" class="tab-section hidden space-y-6">
+            <div class="bg-white rounded-3xl shadow-md border border-slate-200 p-5 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-3 border-b border-slate-100">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
+                            <span class="bg-emerald-100 text-emerald-700 p-1.5 rounded-lg">🔬</span>
+                            التجربة 02: الكشف عن نواتج التفاعل (المحلول الأخضر الفاتح)
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                            نُقسّم المحلول الناتج (كلور الحديد الثنائي) في أنبوبين اختباريّين ونضيف الكاشف المناسب لكل أنبوب.
+                        </p>
+                    </div>
+                    <button onclick="resetExp2()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-2 px-4 rounded-xl text-xs sm:text-sm flex items-center gap-2">
+                        <span>🔄</span> إعادة الكشف
+                    </button>
+                </div>
+
+                <!-- الأنبوبان -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <!-- الأنبوب 01: الكشف عن شوارد الكلور Cl- -->
+                    <div class="bg-gradient-to-b from-slate-50 to-slate-100 border-2 border-slate-200 rounded-2xl p-5 flex flex-col items-center">
+                        <span class="bg-sky-700 text-white text-xs font-bold px-3 py-1 rounded-full mb-4">
+                            الأنبوب 01 • الكشف عن شوارد الكلور (Cl⁻)
+                        </span>
+
+                        <div class="relative h-64 w-full flex flex-col items-center justify-end pb-2">
+                            <!-- حاوية القطرات -->
+                            <div id="drops-tube1" class="absolute top-2 left-1/2 -translate-x-1/2 w-8 h-32 pointer-events-none z-20"></div>
+
+                            <!-- مصباح الضوء (يظهر عند التعريض للضوء) -->
+                            <div id="light-beam" class="hidden absolute top-4 right-8 text-3xl animate-pulse z-30" title="ضوء">
+                                ☀️
+                            </div>
+
+                            <!-- القطارة -->
+                            <div id="dropper1" class="w-4 h-12 bg-slate-300 border border-slate-500 rounded-b-full mb-6 relative z-10 flex items-end justify-center">
+                                <div class="w-1.5 h-3 bg-slate-400 -mb-2 rounded-b-full"></div>
+                            </div>
+
+                            <!-- الأنبوب 1 -->
+                            <div class="w-20 h-44 bg-white/50 border-x-2 border-b-2 border-slate-400 rounded-b-full relative overflow-hidden shadow-lg">
+                                <!-- المحلول الأخضر الفاتح -->
+                                <div class="absolute bottom-0 left-0 right-0 h-28 bg-emerald-200/70 border-t border-emerald-300"></div>
+                                <!-- الراسب الأبيض الذي يسود في الضوء -->
+                                <div id="precipitate-agcl" class="absolute bottom-0 left-0 right-0 h-0 smooth-color bg-white border-t border-slate-200 transition-all duration-1000"></div>
+                                <!-- لمعان -->
+                                <div class="absolute top-2 bottom-4 right-2 w-1.5 bg-white/60 rounded-full"></div>
+                            </div>
+                        </div>
+
+                        <div class="w-full space-y-2 mt-4">
+                            <button id="btn-agno3" onclick="addAgNO3()" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm shadow transition-all">
+                                💧 إضافة نترات الفضة (AgNO₃)
+                            </button>
+                            <button id="btn-light" onclick="exposeToLight()" class="hidden w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-2.5 px-4 rounded-xl text-sm shadow transition-all">
+                                ☀️ تعريض للضوء
+                            </button>
+                            <div id="result-tube1" class="hidden p-3 bg-sky-50 border border-sky-200 rounded-xl text-sky-900 text-xs sm:text-sm font-bold text-center"></div>
+                        </div>
+                    </div>
+
+                    <!-- الأنبوب 02: الكشف عن شوارد الحديد الثنائي Fe2+ -->
+                    <div class="bg-gradient-to-b from-slate-50 to-slate-100 border-2 border-slate-200 rounded-2xl p-5 flex flex-col items-center">
+                        <span class="bg-emerald-700 text-white text-xs font-bold px-3 py-1 rounded-full mb-4">
+                            الأنبوب 02 • الكشف عن شوارد الحديد الثنائي (Fe²⁺)
+                        </span>
+
+                        <div class="relative h-64 w-full flex flex-col items-center justify-end pb-2">
+                            <!-- حاوية القطرات -->
+                            <div id="drops-tube2" class="absolute top-2 left-1/2 -translate-x-1/2 w-8 h-32 pointer-events-none z-20"></div>
+
+                            <!-- القطارة -->
+                            <div id="dropper2" class="w-4 h-12 bg-slate-300 border border-slate-500 rounded-b-full mb-6 relative z-10 flex items-end justify-center">
+                                <div class="w-1.5 h-3 bg-slate-400 -mb-2 rounded-b-full"></div>
+                            </div>
+
+                            <!-- الأنبوب 2 -->
+                            <div class="w-20 h-44 bg-white/50 border-x-2 border-b-2 border-slate-400 rounded-b-full relative overflow-hidden shadow-lg">
+                                <!-- المحلول الأخضر الفاتح -->
+                                <div class="absolute bottom-0 left-0 right-0 h-28 bg-emerald-200/70 border-t border-emerald-300"></div>
+                                <!-- الراسب الأخضر الفاتح Fe(OH)2 -->
+                                <div id="precipitate-feoh2" class="absolute bottom-0 left-0 right-0 h-0 smooth-color bg-emerald-500 border-t border-emerald-600 transition-all duration-1000"></div>
+                                <!-- لمعان -->
+                                <div class="absolute top-2 bottom-4 right-2 w-1.5 bg-white/60 rounded-full"></div>
+                            </div>
+                        </div>
+
+                        <div class="w-full space-y-2 mt-4">
+                            <button id="btn-naoh" onclick="addNaOH()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm shadow transition-all">
+                                💧 إضافة هيدروكسيد الصوديوم (NaOH)
+                            </button>
+                            <div id="result-tube2" class="hidden p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-900 text-xs sm:text-sm font-bold text-center"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- جدول ملخص للملاحظات والكواشف -->
+                <div class="overflow-x-auto rounded-2xl border border-slate-200 shadow-sm">
+                    <table class="w-full text-right border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-slate-800 text-white">
+                                <th class="p-3.5 border-b border-slate-700">الأنبوب</th>
+                                <th class="p-3.5 border-b border-slate-700">الكاشف المستعمل</th>
+                                <th class="p-3.5 border-b border-slate-700">الملاحظة والنتيجة</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 bg-white">
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3.5 font-bold text-sky-800">الأنبوب 01</td>
+                                <td class="p-3.5 font-semibold">نترات الفضة (<span class="chem-eq">AgNO₃</span>)</td>
+                                <td class="p-3.5">راسب أبيض يسود بوجود الضوء هو كلور الفضة (<span class="chem-eq font-bold">AgCl</span>) دلالة على وجود شوارد الكلور (<span class="chem-eq font-bold">Cl⁻</span>).</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3.5 font-bold text-emerald-800">الأنبوب 02</td>
+                                <td class="p-3.5 font-semibold">هيدروكسيد الصوديوم (<span class="chem-eq">NaOH</span>)</td>
+                                <td class="p-3.5">راسب أخضر فاتح هو هيدروكسيد الحديد الثنائي (<span class="chem-eq font-bold">Fe(OH)₂</span>) يدل على وجود شوارد الحديد الثنائي (<span class="chem-eq font-bold">Fe²⁺</span>).</td>
+                            </tr>
+                            <tr class="bg-emerald-50 font-bold text-emerald-950">
+                                <td colspan="3" class="p-3.5 text-center">
+                                    المحلول الناتج هو: محلول كلور الحديد الثنائي <span class="chem-eq bg-white px-2.5 py-0.5 rounded-lg border border-emerald-300 mx-1">(Fe²⁺, 2Cl⁻)</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. قسم المعادلات الكيميائية وإرساء الموارد -->
+        <section id="section-equations" class="tab-section hidden space-y-6">
+            <div class="bg-white rounded-3xl shadow-md border border-slate-200 p-5 sm:p-6 space-y-6">
+                <div class="border-b border-slate-100 pb-3">
+                    <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                        <span>⚖️</span> معادلات التفاعل الكيميائي (انحفاظ الذرات والشحنة)
+                    </h2>
+                    <p class="text-sm text-slate-500 mt-1">بتطبيق مبدأَي انحفاظ الشحنات وانحفاظ الكتلة (الذرات عدداً ونوعاً) نكتب المعادلة بثلاث صيغ:</p>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- الصيغة الشاردية -->
+                    <div class="bg-sky-50 border border-sky-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <span class="inline-block bg-sky-700 text-white text-xs font-bold px-3 py-1 rounded-full mb-1">1. الصيغة الشاردية</span>
+                            <p class="text-xs text-slate-600">تُظهر الشوارد في المحلول المائي والحالة الفيزيائية.</p>
+                        </div>
+                        <div class="chem-eq text-lg sm:text-2xl font-extrabold bg-white px-5 py-3 rounded-xl border border-sky-200 shadow-sm text-center overflow-x-auto">
+                            <span class="text-emerald-700">Fe</span><span class="text-slate-400 text-sm">(s)</span> +
+                            <span class="text-orange-600">2</span>(<span class="text-rose-600">H⁺</span>, <span class="text-sky-600">Cl⁻</span>)<span class="text-slate-400 text-sm">(aq)</span>
+                            <span class="mx-2 text-blue-600">→</span>
+                            (<span class="text-emerald-600">Fe²⁺</span>, <span class="text-sky-600">2Cl⁻</span>)<span class="text-slate-400 text-sm">(aq)</span> +
+                            <span class="text-amber-600">H₂</span><span class="text-slate-400 text-sm">(g)</span>
+                        </div>
+                    </div>
+
+                    <!-- الصيغة الإحصائية -->
+                    <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <span class="inline-block bg-indigo-700 text-white text-xs font-bold px-3 py-1 rounded-full mb-1">2. الصيغة الإحصائية (الجزيئية)</span>
+                            <p class="text-xs text-slate-600">لا تُظهر الشحنات الكهربائية.</p>
+                        </div>
+                        <div class="chem-eq text-lg sm:text-2xl font-extrabold bg-white px-5 py-3 rounded-xl border border-indigo-200 shadow-sm text-center overflow-x-auto">
+                            <span class="text-emerald-700">Fe</span><span class="text-slate-400 text-sm">(s)</span> +
+                            <span class="text-orange-600">2</span><span class="text-sky-700">HCl</span><span class="text-slate-400 text-sm">(aq)</span>
+                            <span class="mx-2 text-blue-600">→</span>
+                            <span class="text-emerald-700">FeCl₂</span><span class="text-slate-400 text-sm">(aq)</span> +
+                            <span class="text-amber-600">H₂</span><span class="text-slate-400 text-sm">(g)</span>
+                        </div>
+                    </div>
+
+                    <!-- المعادلة المختصرة -->
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <span class="inline-block bg-emerald-700 text-white text-xs font-bold px-3 py-1 rounded-full mb-1">3. المعادلة المختصرة (بالأفراد المتفاعلة)</span>
+                            <p class="text-xs text-slate-600">نحذف شوارد الكلور (Cl⁻) لأنها لم تتفاعل (شاردة متفرجة).</p>
+                        </div>
+                        <div class="chem-eq text-lg sm:text-2xl font-extrabold bg-white px-5 py-3 rounded-xl border border-emerald-200 shadow-sm text-center overflow-x-auto">
+                            <span class="text-emerald-700">Fe</span><span class="text-slate-400 text-sm">(s)</span> +
+                            <span class="text-orange-600">2</span><span class="text-rose-600">H⁺</span><span class="text-slate-400 text-sm">(aq)</span>
+                            <span class="mx-2 text-blue-600">→</span>
+                            <span class="text-emerald-600">Fe²⁺</span><span class="text-slate-400 text-sm">(aq)</span> +
+                            <span class="text-amber-600">H₂</span><span class="text-slate-400 text-sm">(g)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- إرساء الموارد المعرفية -->
+                <div class="bg-gradient-to-l from-amber-50 to-orange-50 border-2 border-amber-300 rounded-2xl p-6 shadow-sm">
+                    <h3 class="text-lg font-extrabold text-amber-900 mb-2 flex items-center gap-2">
+                        <span>📌</span> إرساء للموارد المعرفية
+                    </h3>
+                    <p class="text-slate-800 font-semibold mb-4 leading-relaxed">
+                        تفاعل معدن الحديد والألمنيوم والزنك مع حمض كلور الماء يتم دائماً وفق المعادلة العامة التالية:
+                    </p>
+                    <div class="bg-white border border-amber-300 rounded-xl p-4 text-center text-base sm:text-xl font-extrabold text-slate-900 shadow-inner flex flex-wrap items-center justify-center gap-3">
+                        <span class="bg-slate-100 px-3 py-1 rounded-lg border border-slate-300">معدن</span>
+                        <span class="text-amber-600">+</span>
+                        <span class="bg-rose-50 px-3 py-1 rounded-lg border border-rose-200 text-rose-800">حمض كلور الماء</span>
+                        <span class="text-blue-600 text-2xl">←</span>
+                        <span class="bg-amber-50 px-3 py-1 rounded-lg border border-amber-200 text-amber-800">ثنائي الهيدروجين</span>
+                        <span class="text-amber-600">+</span>
+                        <span class="bg-emerald-50 px-3 py-1 rounded-lg border border-emerald-200 text-emerald-800">ملح (كلور المعدن)</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. قسم تقويم للموارد المعرفية (تفاعلي) -->
+        <section id="section-quiz" class="tab-section hidden space-y-6">
+            <div class="bg-white rounded-3xl shadow-md border border-slate-200 p-5 sm:p-8">
+                <div class="border-b border-slate-100 pb-4 mb-6">
+                    <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                        <span>✍️</span> تقويم للموارد المعرفية
+                    </h2>
+                    <p class="text-slate-600 mt-2 text-base sm:text-lg font-semibold">
+                        اكتب المعادلة الكيميائية بالصيغة الشاردية لتفاعل <strong>الزنك (Zn)</strong> مع محلول <strong>حمض كلور الماء (H⁺, Cl⁻)</strong>.
+                    </p>
+                </div>
+
+                <!-- أداة اختيار المعاملات والصيغ -->
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-6 mb-6">
+                    <p class="text-xs font-bold text-slate-500 mb-4 text-center">اختر المعاملات والصيغ الصحيحة من القوائم أدناه لإتمام المعادلة:</p>
+                    <div class="chem-eq flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-lg sm:text-xl font-bold">
+                        <!-- Zn(s) -->
+                        <select id="q-react1" class="bg-white border-2 border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-800 focus:border-labBlue outline-none">
+                            <option value="">؟</option>
+                            <option value="Zn(s)">Zn(s)</option>
+                            <option value="Zn²⁺(aq)">Zn²⁺(aq)</option>
+                            <option value="Fe(s)">Fe(s)</option>
+                        </select>
+                        <span>+</span>
+                        <!-- المعامل 2 -->
+                        <select id="q-coeff" class="bg-white border-2 border-slate-300 rounded-xl px-3 py-2 font-bold text-orange-600 focus:border-labBlue outline-none">
+                            <option value="">؟</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                        </select>
+                        <!-- (H+, Cl-) -->
+                        <select id="q-react2" class="bg-white border-2 border-slate-300 rounded-xl px-3 py-2 font-bold text-sky-700 focus:border-labBlue outline-none">
+                            <option value="">؟</option>
+                            <option value="(H⁺, Cl⁻)(aq)">(H⁺, Cl⁻)(aq)</option>
+                            <option value="(H⁻, Cl⁺)(aq)">(H⁻, Cl⁺)(aq)</option>
+                        </select>
+                        <span class="text-blue-600 text-2xl mx-1">→</span>
+                        <!-- (Zn2+, 2Cl-) -->
+                        <select id="q-prod1" class="bg-white border-2 border-slate-300 rounded-xl px-3 py-2 font-bold text-emerald-700 focus:border-labBlue outline-none">
+                            <option value="">؟</option>
+                            <option value="(Zn⁺, Cl⁻)(aq)">(Zn⁺, Cl⁻)(aq)</option>
+                            <option value="(Zn²⁺, 2Cl⁻)(aq)">(Zn²⁺, 2Cl⁻)(aq)</option>
+                            <option value="(Zn²⁺, Cl⁻)(aq)">(Zn²⁺, Cl⁻)(aq)</option>
+                        </select>
+                        <span>+</span>
+                        <!-- H2(g) -->
+                        <select id="q-prod2" class="bg-white border-2 border-slate-300 rounded-xl px-3 py-2 font-bold text-amber-600 focus:border-labBlue outline-none">
+                            <option value="">؟</option>
+                            <option value="H(g)">H(g)</option>
+                            <option value="H₂(g)">H₂(g)</option>
+                            <option value="Cl₂(g)">Cl₂(g)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center gap-4">
+                    <button onclick="checkQuiz()" class="bg-labBlue hover:bg-sky-800 text-white font-bold px-8 py-3 rounded-xl shadow-md transition-all flex items-center gap-2">
+                        <span>✅</span> تحقق من الإجابة
+                    </button>
+                    <button onclick="showQuizSolution()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-6 py-3 rounded-xl transition-all flex items-center gap-2">
+                        <span>💡</span> عرض الحل الصحيح
+                    </button>
+                </div>
+
+                <!-- التغذية الراجعة -->
+                <div id="quiz-feedback" class="hidden mt-6 p-5 rounded-2xl text-center font-bold text-base"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- تذييل الصفحة -->
+    <footer class="bg-slate-900 text-slate-100 border-t border-slate-700 py-4 px-4 mt-8 sticky bottom-0 z-40 shadow-[0_-4px_20px_rgba(15,23,42,0.18)]">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-right">
+            <div class="flex flex-col sm:flex-row items-center gap-2">
+                <span class="text-sm sm:text-base font-extrabold text-white flex items-center gap-1.5">
+                    <span>👨‍🏫</span>
+                    الأستاذ عبد اللطيف للفيزياء
+                </span>
+                <span class="hidden sm:inline text-slate-500">•</span>
+                <span class="text-xs text-slate-300 font-medium">
+                    العلوم الفيزيائية والتكنولوجيا (السنة الرابعة متوسط)
+                </span>
+            </div>
+            <a href="https://wa.me/213776374719" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold text-sm px-4 py-2 rounded-full shadow-md transition-all active:scale-95">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+                </svg>
+                <span>واتساب:</span>
+                <span dir="ltr">0776374719</span>
+            </a>
+        </div>
+    </footer>
+
+    <!-- السكربت التفاعلي -->
+    <script>
+        // --- 1. إدارة التبويبات ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+
+            document.getElementById('section-' + tabId).classList.remove('hidden');
+            document.getElementById('tab-' + tabId).classList.add('active');
+        }
+
+        // إظهار / إخفاء إجابات الوضعية الجزئية
+        function toggleAnswer(id) {
+            const el = document.getElementById(id);
+            el.classList.toggle('hidden');
+        }
+
+        // --- 2. توليد صوت فرقعة خفيف باستخدام Web Audio API ---
+        function playPopSound() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioCtx();
+                const bufferSize = ctx.sampleRate * 0.18;
+                const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+
+                for (let i = 0; i < bufferSize; i++) {
+                    // ضوضاء قصيرة متلاشية تحاكي الفرقعة
+                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.04));
+                }
+
+                const noise = ctx.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(1200, ctx.currentTime);
+                filter.frequency.exponentialRampToValueAtTime(150, ctx.currentTime + 0.18);
+
+                const gain = ctx.createGain();
+                gain.gain.setValueAtTime(0.8, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.18);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(ctx.destination);
+                noise.start();
+            } catch (e) {
+                console.warn('Web Audio API غير مدعوم في هذا المتصفح.');
+            }
+        }
+
+        // --- 3. منطق التجربة 1: تفاعل حمض كلور الماء مع الحديد ---
+        let exp1Started = false;
+        let bubbleInterval = null;
+        let tempInterval = null;
+
+        function addExp1Note(title, text, colorClass = 'bg-sky-50 border-sky-200 text-sky-900') {
+            const notesContainer = document.getElementById('exp1-notes');
+            const note = document.createElement('div');
+            note.className = `p-3.5 rounded-xl border ${colorClass} animate-fadeIn shadow-sm`;
+            note.innerHTML = `<div class="font-bold mb-1">${title}</div><div class="text-xs leading-relaxed">${text}</div>`;
+            notesContainer.appendChild(note);
+            notesContainer.scrollTop = notesContainer.scrollHeight;
+        }
+
+        function startBubbles() {
+            const container = document.getElementById('bubbles-container');
+            bubbleInterval = setInterval(() => {
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble';
+                const size = Math.random() * 8 + 4;
+                bubble.style.width = `${size}px`;
+                bubble.style.height = `${size}px`;
+                bubble.style.left = `${Math.random() * 70 + 15}%`;
+                bubble.style.bottom = '15px';
+                bubble.style.animationDuration = `${Math.random() * 1.2 + 0.9}s`;
+                container.appendChild(bubble);
+
+                setTimeout(() => bubble.remove(), 2200);
+            }, 130);
+        }
+
+        function pourAcid() {
+            if (exp1Started) return;
+            exp1Started = true;
+
+            const btnPour = document.getElementById('btn-pour');
+            btnPour.disabled = true;
+            btnPour.classList.add('opacity-60', 'cursor-not-allowed');
+
+            document.getElementById('exp1-status-badge').textContent = 'الحالة: جارٍ التفاعل...';
+            document.getElementById('exp1-status-badge').className = 'text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800';
+
+            // تشغيل حركة إمالة الدورق والسكب
+            const beaker = document.getElementById('hcl-beaker');
+            const stream = document.getElementById('pour-stream');
+            beaker.classList.add('animate-tilt-beaker');
+            stream.classList.add('pouring-stream');
+
+            // ارتفاع مستوى المحلول
+            setTimeout(() => {
+                const liquid = document.getElementById('tube1-liquid');
+                liquid.style.height = '65%';
+
+                // بدء تصاعد الفقاعات واختفاء البرادة تدريجياً
+                startBubbles();
+                addExp1Note('1. فوران وتصاعد فقاعات غازية', 'تفاعل حمض كلور الماء مع برادة الحديد يُحدث فوراناً وتصاعد فقاعات لغاز ثنائي الهيدروجين (H₂).');
+
+                setTimeout(() => {
+                    // تحول اللون إلى الأخضر الفاتح
+                    liquid.classList.remove('bg-sky-100/70', 'border-sky-200/80');
+                    liquid.classList.add('bg-emerald-200/80', 'border-emerald-300');
+                    document.getElementById('iron-filings').style.opacity = '0.25';
+
+                    addExp1Note('2. تغيّر اللون واختفاء البرادة', 'تختفي برادة الحديد تدريجياً ويتحول المحلول إلى اللون الأخضر الفاتح دلالة على تشكّل شوارد الحديد الثنائي (Fe²⁺).', 'bg-emerald-50 border-emerald-200 text-emerald-900');
+
+                    // تفعيل زر عود الثقاب
+                    const btnMatch = document.getElementById('btn-match');
+                    btnMatch.disabled = false;
+                }, 1800);
+
+                // ارتفاع درجة الحرارة في المحرار
+                let currentTemp = 20;
+                tempInterval = setInterval(() => {
+                    if (currentTemp < 36) {
+                        currentTemp += 1;
+                        document.getElementById('temp-value').textContent = currentTemp;
+                        const mercuryHeight = 28 + (currentTemp - 20) * 3.5;
+                        document.getElementById('thermo-mercury').style.height = `${mercuryHeight}%`;
+                    } else {
+                        clearInterval(tempInterval);
+                        addExp1Note('3. ارتفاع درجة الحرارة', 'التفاعل ناشر للحرارة، حيث ارتفعت درجة الحرارة في المحرار من 20°C إلى 36°C.', 'bg-rose-50 border-rose-200 text-rose-900');
+                    }
+                }, 280);
+
+            }, 500);
+        }
+
+        function bringMatch() {
+            const btnMatch = document.getElementById('btn-match');
+            btnMatch.disabled = true;
+
+            const match = document.getElementById('matchstick');
+            const flash = document.getElementById('pop-flash');
+            const popLabel = document.getElementById('pop-label');
+
+            match.classList.remove('animate-match');
+            void match.offsetWidth; // إعادة تفعيل الحركة
+            match.classList.add('animate-match');
+
+            setTimeout(() => {
+                playPopSound();
+                flash.classList.remove('hidden');
+                flash.classList.add('animate-pop-flash');
+                popLabel.classList.remove('hidden');
+
+                document.getElementById('exp1-status-badge').textContent = 'الحالة: تم الكشف عن H₂';
+                document.getElementById('exp1-status-badge').className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800';
+
+                addExp1Note('4. تقريب عود ثقاب مشتعل', 'تحدث فرقعة خفيفة عند فوهة الأنبوب، مما يدل على وجود غاز ثنائي الهيدروجين (H₂).', 'bg-orange-50 border-orange-200 text-orange-900');
+
+                setTimeout(() => {
+                    flash.classList.add('hidden');
+                    flash.classList.remove('animate-pop-flash');
+                    btnMatch.disabled = false;
+                }, 1600);
+            }, 1350);
+        }
+
+        function resetExp1() {
+            exp1Started = false;
+            clearInterval(bubbleInterval);
+            clearInterval(tempInterval);
+
+            document.getElementById('bubbles-container').innerHTML = '';
+            document.getElementById('hcl-beaker').classList.remove('animate-tilt-beaker');
+            document.getElementById('pour-stream').classList.remove('pouring-stream');
+
+            const liquid = document.getElementById('tube1-liquid');
+            liquid.style.height = '0%';
+            liquid.className = 'absolute bottom-0 left-0 right-0 h-0 smooth-color bg-sky-100/70 border-t border-sky-200/80 transition-all duration-1000';
+
+            document.getElementById('iron-filings').style.opacity = '1';
+            document.getElementById('temp-value').textContent = '20';
+            document.getElementById('thermo-mercury').style.height = '28%';
+            document.getElementById('pop-label').classList.add('hidden');
+
+            const btnPour = document.getElementById('btn-pour');
+            btnPour.disabled = false;
+            btnPour.classList.remove('opacity-60', 'cursor-not-allowed');
+
+            document.getElementById('btn-match').disabled = true;
+            document.getElementById('exp1-status-badge').textContent = 'الحالة: جاهز للتجربة';
+            document.getElementById('exp1-status-badge').className = 'text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-600';
+
+            document.getElementById('exp1-notes').innerHTML = `
+                <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-600">
+                    اضغط على زر <strong>«سكب حمض كلور الماء»</strong> لبدء التفاعل وملاحظة التغيرات التي تطرأ على الأنبوب.
+                </div>`;
+        }
+
+        // --- 4. منطق التجربة 2: الكشف عن النواتج ---
+        function spawnDrops(containerId, colorClass) {
+            const container = document.getElementById(containerId);
+            for (let i = 0; i < 3; i++) {
+                setTimeout(() => {
+                    const drop = document.createElement('div');
+                    drop.className = `drop ${colorClass} left-1/2 -translate-x-1/2`;
+                    container.appendChild(drop);
+                    setTimeout(() => drop.remove(), 900);
+                }, i * 320);
+            }
+        }
+
+        function addAgNO3() {
+            document.getElementById('btn-agno3').disabled = true;
+            document.getElementById('btn-agno3').classList.add('opacity-60', 'cursor-not-allowed');
+            spawnDrops('drops-tube1', 'bg-slate-200 border border-slate-400');
+
+            setTimeout(() => {
+                const prec = document.getElementById('precipitate-agcl');
+                prec.style.height = '28px';
+
+                const res = document.getElementById('result-tube1');
+                res.innerHTML = 'تشكّل راسب أبيض من كلور الفضة (AgCl). اضغط على «تعريض للضوء» للمتابعة.';
+                res.classList.remove('hidden');
+
+                document.getElementById('btn-light').classList.remove('hidden');
+            }, 900);
+        }
+
+        function exposeToLight() {
+            document.getElementById('btn-light').disabled = true;
+            document.getElementById('btn-light').classList.add('opacity-60', 'cursor-not-allowed');
+            document.getElementById('light-beam').classList.remove('hidden');
+
+            const prec = document.getElementById('precipitate-agcl');
+            prec.classList.remove('bg-white', 'border-slate-200');
+            prec.classList.add('bg-slate-800', 'border-slate-900');
+
+            setTimeout(() => {
+                const res = document.getElementById('result-tube1');
+                res.innerHTML = 'راسب أبيض يسود بوجود الضوء (AgCl) ← وجود شوارد الكلور Cl⁻';
+            }, 1000);
+        }
+
+        function addNaOH() {
+            document.getElementById('btn-naoh').disabled = true;
+            document.getElementById('btn-naoh').classList.add('opacity-60', 'cursor-not-allowed');
+            spawnDrops('drops-tube2', 'bg-sky-200 border border-sky-400');
+
+            setTimeout(() => {
+                const prec = document.getElementById('precipitate-feoh2');
+                prec.style.height = '30px';
+
+                const res = document.getElementById('result-tube2');
+                res.innerHTML = 'راسب أخضر فاتح Fe(OH)₂ ← وجود شوارد الحديد الثنائي Fe²⁺';
+                res.classList.remove('hidden');
+            }, 900);
+        }
+
+        function resetExp2() {
+            const btnAg = document.getElementById('btn-agno3');
+            btnAg.disabled = false;
+            btnAg.classList.remove('opacity-60', 'cursor-not-allowed');
+
+            const btnLight = document.getElementById('btn-light');
+            btnLight.disabled = false;
+            btnLight.classList.add('hidden');
+            btnLight.classList.remove('opacity-60', 'cursor-not-allowed');
+            document.getElementById('light-beam').classList.add('hidden');
+
+            const prec1 = document.getElementById('precipitate-agcl');
+            prec1.style.height = '0';
+            prec1.className = 'absolute bottom-0 left-0 right-0 h-0 smooth-color bg-white border-t border-slate-200 transition-all duration-1000';
+            document.getElementById('result-tube1').classList.add('hidden');
+
+            const btnNa = document.getElementById('btn-naoh');
+            btnNa.disabled = false;
+            btnNa.classList.remove('opacity-60', 'cursor-not-allowed');
+            document.getElementById('precipitate-feoh2').style.height = '0';
+            document.getElementById('result-tube2').classList.add('hidden');
+        }
+
+        // --- 5. منطق تقويم الموارد المعرفية (الزنك) ---
+        function checkQuiz() {
+            const r1 = document.getElementById('q-react1').value;
+            const c = document.getElementById('q-coeff').value;
+            const r2 = document.getElementById('q-react2').value;
+            const p1 = document.getElementById('q-prod1').value;
+            const p2 = document.getElementById('q-prod2').value;
+
+            const fb = document.getElementById('quiz-feedback');
+            fb.classList.remove('hidden');
+
+            if (r1 === 'Zn(s)' && c === '2' && r2 === '(H⁺, Cl⁻)(aq)' && p1 === '(Zn²⁺, 2Cl⁻)(aq)' && p2 === 'H₂(g)') {
+                fb.className = 'mt-6 p-5 rounded-2xl text-center font-bold text-base bg-emerald-50 border-2 border-emerald-300 text-emerald-900';
+                fb.innerHTML = '🎉 أحسنت! إجابتك صحيحة ومتوازنة تماماً من حيث الذرات والشحنات:<div class="chem-eq mt-2 text-lg sm:text-xl bg-white p-3 rounded-xl border border-emerald-200">Zn(s) + 2(H⁺, Cl⁻)(aq) → (Zn²⁺, 2Cl⁻)(aq) + H₂(g)</div>';
+            } else {
+                fb.className = 'mt-6 p-5 rounded-2xl text-center font-bold text-base bg-rose-50 border-2 border-rose-300 text-rose-900';
+                fb.innerHTML = '❌ هناك خطأ في إحدى الصيغ أو المعاملات. تأكد من موازنة المعادلة (انحفاظ الذرات والشحنة) وحاول مجدداً!';
+            }
+        }
+
+        function showQuizSolution() {
+            document.getElementById('q-react1').value = 'Zn(s)';
+            document.getElementById('q-coeff').value = '2';
+            document.getElementById('q-react2').value = '(H⁺, Cl⁻)(aq)';
+            document.getElementById('q-prod1').value = '(Zn²⁺, 2Cl⁻)(aq)';
+            document.getElementById('q-prod2').value = 'H₂(g)';
+            checkQuiz();
+        }
+    </script>
+</body>
+</html>
