@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>التركيبات الوظيفية والسلسلة الوظيفية لتوهج مصباح | الأستاذ عبد اللطيف للفيزياء</title>
+  <!-- خطوط Cairo و Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navyBg: '#1B2632',
+            slateCard: '#2B3A4A',
+            tealActive: '#00B8B8',
+            canvasLight: '#DCE4EA',
+            glowYellow: '#FDE047',
+          },
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+            tajawal: ['Tajawal', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #1B2632;
+      color: #F1F5F9;
+      font-family: 'Tajawal', sans-serif;
+    }
+    h1, h2, h3, .font-title {
+      font-family: 'Cairo', sans-serif;
+    }
+    /* تخصيص شريط التمرير */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      background: #1B2632;
+      border-radius: 999px;
+      outline: none;
+      border: 1px solid #3B4E63;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #00B8B8;
+      cursor: pointer;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 0 10px rgba(0, 184, 184, 0.7);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #00B8B8;
+      cursor: pointer;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 0 10px rgba(0, 184, 184, 0.7);
+    }
+    /* توهج الفقاعة النشطة في السلسلة الوظيفية */
+    .chain-node {
+      transition: all 0.35s ease;
+    }
+    .chain-node.active {
+      background-color: #00B8B8;
+      color: #0F172A;
+      border-color: #FDE047;
+      box-shadow: 0 0 18px rgba(0, 184, 184, 0.65);
+      transform: translateY(-2px) scale(1.03);
+    }
+    .chain-arrow {
+      transition: all 0.35s ease;
+    }
+    .chain-arrow.active {
+      color: #FDE047;
+      text-shadow: 0 0 12px rgba(253, 224, 71, 0.75);
+      transform: scale(1.06);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+  <!-- الشريط العلوي -->
+  <header class="bg-slateCard border-b border-slate-600/60 shadow-lg sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-3 text-center sm:text-right">
+        <div class="w-10 h-10 rounded-xl bg-tealActive/20 border border-tealActive flex items-center justify-center text-tealActive shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg md:text-xl font-extrabold text-white leading-snug">
+            التركيبات الوظيفية والسلسلة الوظيفية لتوهج مصباح - السنة الثالثة متوسط
+          </h1>
+          <p class="text-xs text-slate-300">محاكاة فيزيائية تفاعلية شاملة لأنشطة الدرس</p>
+        </div>
+      </div>
+      <!-- شارة الأستاذ -->
+      <div class="flex items-center gap-2 bg-navyBg/90 border border-tealActive/60 px-4 py-2 rounded-full shadow-inner shrink-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="font-title text-xs sm:text-sm font-bold text-teal-200">
+          الأستاذ عبد اللطيف للفيزياء | واتساب: <span dir="ltr" class="text-glowYellow">0776374719</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="max-w-7xl w-full mx-auto px-4 py-5 flex-1 flex flex-col gap-5">
+    <!-- التبويبات الثلاثة للأنشطة -->
+    <nav class="grid grid-cols-1 sm:grid-cols-3 gap-3" aria-label="الأنشطة">
+      <button data-tab="0" class="tab-btn bg-tealActive text-slate-900 font-title font-bold px-4 py-3 rounded-xl shadow-md border border-tealActive/80 transition flex items-center justify-center gap-2 text-sm sm:text-base cursor-pointer">
+        <span>🪨</span>
+        <span>النشاط 01: سقوط حجر</span>
+      </button>
+      <button data-tab="1" class="tab-btn bg-slateCard text-slate-200 hover:bg-slate-600/80 font-title font-bold px-4 py-3 rounded-xl shadow-md border border-slate-600/60 transition flex items-center justify-center gap-2 text-sm sm:text-base cursor-pointer">
+        <span>💧</span>
+        <span>النشاط 02: تدفق الماء</span>
+      </button>
+      <button data-tab="2" class="tab-btn bg-slateCard text-slate-200 hover:bg-slate-600/80 font-title font-bold px-4 py-3 rounded-xl shadow-md border border-slate-600/60 transition flex items-center justify-center gap-2 text-sm sm:text-base cursor-pointer">
+        <span>☀️</span>
+        <span>النشاط 03: الخلايا الكهروضوئية</span>
+      </button>
+    </nav>
+
+    <!-- منطقة المحاكاة ولوحة التحكم -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+      <!-- منطقة الرسم التوضيحي (Canvas) -->
+      <section class="lg:col-span-8 bg-slateCard p-3 sm:p-4 rounded-2xl border border-slate-600/60 shadow-xl flex flex-col">
+        <div class="flex items-center justify-between mb-2.5 px-1">
+          <h2 id="canvasTitle" class="font-title font-bold text-base sm:text-lg text-white">
+            الوثيقة 01: توهج مصباح انطلاقاً من سقوط حجر
+          </h2>
+          <span id="statusBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-700 text-slate-200 border border-slate-500">
+            متوقفة
+          </span>
+        </div>
+        <!-- إطار فاتح للرسم -->
+        <div class="relative w-full rounded-xl overflow-hidden bg-canvasLight border-2 border-slate-400/50 shadow-inner flex-1 min-h-[300px] sm:min-h-[360px]">
+          <canvas id="simCanvas" class="w-full h-full block"></canvas>
+          <div class="absolute bottom-2 left-3 text-[11px] font-bold text-slate-600/80 bg-white/60 px-2.5 py-0.5 rounded-full pointer-events-none">
+            الأستاذ عبد اللطيف للفيزياء • 0776374719
+          </div>
+        </div>
+      </section>
+
+      <!-- لوحة التحكم الجانبية -->
+      <aside class="lg:col-span-4 flex flex-col gap-4">
+        <!-- أزرار التشغيل والتحكم -->
+        <div class="bg-slateCard p-4 rounded-2xl border border-slate-600/60 shadow-xl flex flex-col gap-4">
+          <h3 class="font-title font-bold text-base text-tealActive flex items-center gap-2">
+            <span>⚙️</span> لوحة التحكم
+          </h3>
+
+          <div class="grid grid-cols-3 gap-2">
+            <button id="playBtn" class="bg-tealActive hover:bg-teal-400 text-slate-900 font-title font-bold py-2.5 px-2 rounded-xl shadow transition text-sm cursor-pointer">
+              ▶ تشغيل
+            </button>
+            <button id="pauseBtn" class="bg-amber-500 hover:bg-amber-400 text-slate-900 font-title font-bold py-2.5 px-2 rounded-xl shadow transition text-sm cursor-pointer disabled:opacity-40" disabled>
+              ⏸ إيقاف
+            </button>
+            <button id="resetBtn" class="bg-navyBg hover:bg-slate-700 text-slate-100 border border-slate-500 font-title font-bold py-2.5 px-2 rounded-xl shadow transition text-sm cursor-pointer">
+              ↺ إعادة
+            </button>
+          </div>
+
+          <!-- شريط التمرير -->
+          <div class="bg-navyBg/70 p-3.5 rounded-xl border border-slate-600/50">
+            <div class="flex items-center justify-between mb-2">
+              <label id="sliderLabel" for="intensitySlider" class="text-sm font-bold text-slate-200">
+                كتلة الحجر / سرعة السقوط
+              </label>
+              <span id="sliderValue" class="text-xs font-bold text-glowYellow bg-slate-800 px-2 py-0.5 rounded-md border border-slate-600">
+                60%
+              </span>
+            </div>
+            <input type="range" id="intensitySlider" min="15" max="100" value="60" class="w-full" />
+            <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+              <span>ضعيفة</span>
+              <span>متوسطة</span>
+              <span>قوية</span>
+            </div>
+          </div>
+
+          <!-- مؤشر شدة الإضاءة -->
+          <div class="flex items-center justify-between bg-navyBg/70 px-3.5 py-2.5 rounded-xl border border-slate-600/50">
+            <span class="text-xs sm:text-sm font-bold text-slate-300">شدة توهج المصباح:</span>
+            <div class="flex items-center gap-2 w-36">
+              <div class="flex-1 h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-600">
+                <div id="glowBar" class="h-full bg-glowYellow w-0 transition-all duration-150"></div>
+              </div>
+              <span id="glowText" class="text-xs font-bold text-glowYellow w-9 text-left">0%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- بطاقة الملاحظة والتفسير -->
+        <div class="bg-slateCard p-4 rounded-2xl border border-slate-600/60 shadow-xl flex-1 flex flex-col">
+          <h3 class="font-title font-bold text-base text-glowYellow flex items-center gap-2 mb-2.5">
+            <span>💡</span> الملاحظة والتفسير
+          </h3>
+          <div id="observationBox" class="bg-navyBg/75 border border-slate-600/50 rounded-xl p-3.5 text-sm leading-7 text-slate-200 flex-1">
+            في البداية يكون الحجر معلقاً وساكناً، ولا يدور الدينامو، لذلك يبقى المصباح منطفئاً. اضغط على <b>تشغيل</b> لمشاهدة التركيبة الوظيفية أثناء العمل.
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- قسم السلسلة الوظيفية -->
+    <section class="bg-slateCard p-4 sm:p-5 rounded-2xl border border-slate-600/60 shadow-xl">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <h2 class="font-title font-bold text-base sm:text-lg text-white flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-tealActive inline-block"></span>
+          السلسلة الوظيفية (من اليسار إلى اليمين)
+        </h2>
+        <span class="text-xs text-slate-300">
+          فعل الحالة أسفل كل فقاعة • فعل الأداء فوق كل سهم
+        </span>
+      </div>
+      <!-- حاوية الفقاعات والأسهم باتجاه من اليسار إلى اليمين -->
+      <div id="chainContainer" dir="ltr" class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 py-2">
+        <!-- يتم تعبئتها ديناميكياً بواسطة JavaScript -->
+      </div>
+    </section>
+  </main>
+
+  <!-- التذييل -->
+  <footer class="bg-navyBg border-t border-slate-700/80 py-3.5 px-4 text-center">
+    <p class="font-title text-xs sm:text-sm font-bold text-slate-300">
+      إعداد: <span class="text-tealActive">الأستاذ عبد اللطيف للفيزياء</span> |
+      للتواصل واتساب: <span dir="ltr" class="text-glowYellow">0776374719</span> |
+      العلوم الفيزيائية والتكنولوجيا
+    </p>
+  </footer>
+
+  <script>
+    // بيانات الأنشطة الثلاثة
+    const activities = [
+      {
+        title: "الوثيقة 01: توهج مصباح انطلاقاً من سقوط حجر",
+        sliderLabel: "كتلة الحجر / سرعة السقوط",
+        idleText: "في البداية يكون الحجر مربوطاً بالخيط الملفوف حول محور الدينامو وساكناً، فلا يدور الدينامو ويبقى المصباح منطفئاً. اضغط على <b>تشغيل</b> لمشاهدة تفكك الخيط ودوران الدينامو.",
+        runningText: "يسقط <b>الحجر</b> فيسحب الخيط الملفوف حول محور <b>الدينامو</b> مباشرة، فيدور الدينامو ويغذي <b>المصباح</b> فيتوهج. كلما زادت كتلة الحجر وسرعة سقوطه، زادت سرعة الدوران وزادت شدة التوهج.",
+        doneText: "وصل الحجر إلى الأسفل وتوقف عن السقوط بعد أن انفك الخيط، فتوقف الدينامو وانطفأ المصباح. اضغط <b>إعادة</b> لتكرار التجربة.",
+        chain: [
+          { name: "حجر", state: "يسقط", action: "يدير" },
+          { name: "دينامو", state: "يدور", action: "يغذي" },
+          { name: "مصباح", state: "يتوهج", action: null }
+        ]
+      },
+      {
+        title: "الوثيقة 02: توهج مصباح انطلاقاً من تدفق الماء",
+        sliderLabel: "قوة تدفق الماء",
+        idleText: "الحنفية مغلقة والماء لا يتدفق، لذلك تبقى العنفة والدينامو ساكنين والمصباح منطفئاً. اضغط على <b>تشغيل</b> لفتح الحنفية ومشاهدة التوهج.",
+        runningText: "يتدفق <b>الماء</b> من الحنفية مباشرة على شفرات <b>العنفة</b> فيديرها، وتدور العنفة فتدير <b>الدينامو</b> عبر السير، فيدور الدينامو ويغذي <b>المصباح</b> فيتوهج.",
+        doneText: "",
+        chain: [
+          { name: "ماء", state: "يتدفق", action: "يدير" },
+          { name: "عنفة", state: "تدور", action: "تدير" },
+          { name: "دينامو", state: "يدور", action: "يغذي" },
+          { name: "مصباح", state: "يتوهج", action: null }
+        ]
+      },
+      {
+        title: "التقويم (النشاط 03): توهج مصباح انطلاقاً من الخلايا الكهروضوئية",
+        sliderLabel: "شدة إشعاع الشمس",
+        idleText: "قبل تسليط أشعة الشمس تكون الخلايا الكهروضوئية غير مثارة ولا يتدفق تيار كهربائي في الدارة. اضغط على <b>تشغيل</b> لإضاءة الخلايا ومشاهدة توهج المصباح.",
+        runningText: "تُشع <b>الشمس</b> فتضيء <b>الخلايا الكهروضوئية</b>، فتثار هذه الأخيرة وتغذي <b>المصباح</b> بتيار كهربائي فيتوهج. كلما زادت شدة الإشعاع الشمسي، زاد التيار الكهربائي وتوهج المصباح بشدة أكبر.",
+        doneText: "",
+        chain: [
+          { name: "شمس", state: "تُشعّ", action: "تُضيء" },
+          { name: "خلايا كهروضوئية", state: "تُثار", action: "تُغذي" },
+          { name: "مصباح", state: "يتوهج", action: null }
+        ]
+      }
+    ];
+
+    // عناصر الواجهة
+    const canvas = document.getElementById("simCanvas");
+    const ctx = canvas.getContext("2d");
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const canvasTitle = document.getElementById("canvasTitle");
+    const statusBadge = document.getElementById("statusBadge");
+    const playBtn = document.getElementById("playBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const slider = document.getElementById("intensitySlider");
+    const sliderLabel = document.getElementById("sliderLabel");
+    const sliderValue = document.getElementById("sliderValue");
+    const glowBar = document.getElementById("glowBar");
+    const glowText = document.getElementById("glowText");
+    const observationBox = document.getElementById("observationBox");
+    const chainContainer = document.getElementById("chainContainer");
+
+    // حالة المحاكاة
+    let currentTab = 0;
+    let isRunning = false;
+    let isFinished = false;
+    let angle = 0;
+    let stoneProgress = 0; // 0 إلى 1
+    let time = 0;
+    let activeChainIndex = -1;
+
+    // ضبط أبعاد Canvas حسب الحاوية
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(320, rect.width) * dpr;
+      canvas.height = Math.max(300, rect.height) * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener("resize", () => {
+      resizeCanvas();
+      drawScene();
+    });
+
+    // بناء السلسلة الوظيفية
+    function renderChain() {
+      const chain = activities[currentTab].chain;
+      chainContainer.innerHTML = "";
+      chain.forEach((item, idx) => {
+        // الفقاعة + فعل الحالة
+        const nodeWrap = document.createElement("div");
+        nodeWrap.className = "flex flex-col items-center gap-1.5";
+
+        const bubble = document.createElement("div");
+        bubble.id = `node-${idx}`;
+        bubble.className = "chain-node bg-navyBg text-white font-title font-bold text-sm sm:text-base px-5 py-2.5 rounded-full border-2 border-tealActive/70 shadow-md min-w-[95px] text-center";
+        bubble.textContent = item.name;
+
+        const state = document.createElement("span");
+        state.className = "text-xs sm:text-sm font-bold text-teal-200";
+        state.textContent = item.state;
+
+        nodeWrap.appendChild(bubble);
+        nodeWrap.appendChild(state);
+        chainContainer.appendChild(nodeWrap);
+
+        // السهم + فعل الأداء
+        if (item.action) {
+          const arrowWrap = document.createElement("div");
+          arrowWrap.id = `arrow-${idx}`;
+          arrowWrap.className = "chain-arrow flex flex-col items-center justify-center px-1 sm:px-2 -mt-4 text-slate-300";
+
+          const action = document.createElement("span");
+          action.className = "text-xs font-bold mb-0.5";
+          action.textContent = item.action;
+
+          const arrow = document.createElement("span");
+          arrow.className = "text-xl sm:text-2xl font-bold leading-none";
+          arrow.textContent = "→"; // من اليسار إلى اليمين
+
+          arrowWrap.appendChild(action);
+          arrowWrap.appendChild(arrow);
+          chainContainer.appendChild(arrowWrap);
+        }
+      });
+    }
+
+    function updateChainHighlight(idx) {
+      const chain = activities[currentTab].chain;
+      for (let i = 0; i < chain.length; i++) {
+        const node = document.getElementById(`node-${i}`);
+        const arrow = document.getElementById(`arrow-${i}`);
+        if (node) node.classList.toggle("active", i === idx);
+        if (arrow) arrow.classList.toggle("active", i === idx || i === idx - 1);
+      }
+    }
+
+    function updateGlowUI(level) {
+      const pct = Math.round(level * 100);
+      glowBar.style.width = pct + "%";
+      glowText.textContent = pct + "%";
+    }
+
+    function setTab(index) {
+      currentTab = index;
+      isRunning = false;
+      isFinished = false;
+      stoneProgress = 0;
+      activeChainIndex = -1;
+      time = 0;
+
+      tabBtns.forEach((btn, i) => {
+        if (i === index) {
+          btn.className = "tab-btn bg-tealActive text-slate-900 font-title font-bold px-4 py-3 rounded-xl shadow-md border border-tealActive/80 transition flex items-center justify-center gap-2 text-sm sm:text-base cursor-pointer";
+        } else {
+          btn.className = "tab-btn bg-slateCard text-slate-200 hover:bg-slate-600/80 font-title font-bold px-4 py-3 rounded-xl shadow-md border border-slate-600/60 transition flex items-center justify-center gap-2 text-sm sm:text-base cursor-pointer";
+        }
+      });
+
+      const act = activities[currentTab];
+      canvasTitle.textContent = act.title;
+      sliderLabel.textContent = act.sliderLabel;
+      observationBox.innerHTML = act.idleText;
+      statusBadge.textContent = "متوقفة";
+      statusBadge.className = "text-xs font-bold px-3 py-1 rounded-full bg-slate-700 text-slate-200 border border-slate-500";
+      playBtn.disabled = false;
+      pauseBtn.disabled = true;
+      updateGlowUI(0);
+      renderChain();
+      drawScene();
+    }
+
+    // دوال مساعدة للرسم على Canvas
+    function drawBulb(cx, cy, glowLevel) {
+      ctx.save();
+      // هالة التوهج الأصفر الدافئ
+      if (glowLevel > 0.02) {
+        const radius = 32 + glowLevel * 48;
+        const grad = ctx.createRadialGradient(cx, cy - 8, 5, cx, cy - 8, radius);
+        grad.addColorStop(0, `rgba(253, 224, 71, ${0.85 * glowLevel})`);
+        grad.addColorStop(0.5, `rgba(250, 204, 21, ${0.35 * glowLevel})`);
+        grad.addColorStop(1, "rgba(253, 224, 71, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy - 8, radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // أشعة التوهج
+        ctx.strokeStyle = `rgba(234, 179, 8, ${glowLevel})`;
+        ctx.lineWidth = 2.5;
+        for (let i = 0; i < 8; i++) {
+          const a = (i * Math.PI) / 4 + (i % 2 === 0 ? 0.08 : -0.08);
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(a) * 28, cy - 8 + Math.sin(a) * 28);
+          ctx.lineTo(cx + Math.cos(a) * (36 + glowLevel * 18), cy - 8 + Math.sin(a) * (36 + glowLevel * 18));
+          ctx.stroke();
+        }
+      }
+
+      // زجاج المصباح
+      ctx.fillStyle = glowLevel > 0.05 ? `rgba(254, 240, 138, ${0.55 + glowLevel * 0.45})` : "#F8FAFC";
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(cx, cy - 8, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // السلك الداخلي (الفتيل)
+      ctx.strokeStyle = glowLevel > 0.1 ? "#D97706" : "#64748B";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx - 7, cy + 12);
+      ctx.lineTo(cx - 7, cy - 6);
+      ctx.lineTo(cx - 3, cy - 12);
+      ctx.lineTo(cx, cy - 6);
+      ctx.lineTo(cx + 3, cy - 12);
+      ctx.lineTo(cx + 7, cy - 6);
+      ctx.lineTo(cx + 7, cy + 12);
+      ctx.stroke();
+
+      // القاعدة المعدنية
+      ctx.fillStyle = "#64748B";
+      ctx.fillRect(cx - 10, cy + 12, 20, 16);
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cx - 10, cy + 17);
+      ctx.lineTo(cx + 10, cy + 17);
+      ctx.moveTo(cx - 10, cy + 22);
+      ctx.lineTo(cx + 10, cy + 22);
+      ctx.stroke();
+
+      // قاعدة المصباح
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(cx - 18, cy + 28, 36, 9);
+      ctx.restore();
+    }
+
+    function drawDynamo(cx, cy, rotAngle) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      // قاعدة الدينامو
+      ctx.fillStyle = "#475569";
+      ctx.fillRect(-30, 20, 60, 10);
+      // جسم الدينامو
+      ctx.fillStyle = "#64748B";
+      ctx.strokeStyle = "#1E293B";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 26, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // الجزء الدوار الداخلي
+      ctx.save();
+      ctx.rotate(rotAngle);
+      ctx.strokeStyle = "#E2E8F0";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-18, 0);
+      ctx.lineTo(18, 0);
+      ctx.moveTo(0, -18);
+      ctx.lineTo(0, 18);
+      ctx.stroke();
+      ctx.fillStyle = "#00B8B8";
+      ctx.beginPath();
+      ctx.arc(0, 0, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    function drawLabel(text, subText, x, y, color = "#0F172A") {
+      ctx.save();
+      ctx.textAlign = "center";
+      ctx.font = "bold 14px Cairo, sans-serif";
+      ctx.fillStyle = color;
+      ctx.fillText(text, x, y);
+      if (subText) {
+        ctx.font = "600 11.5px Tajawal, sans-serif";
+        ctx.fillStyle = "#0F766E";
+        ctx.fillText(subText, x, y + 16);
+      }
+      ctx.restore();
+    }
+
+    function drawArrowParticles(x1, y1, x2, y2, count, speedOffset, color) {
+      ctx.save();
+      ctx.fillStyle = color;
+      for (let i = 0; i < count; i++) {
+        const t = ((i / count) + speedOffset) % 1;
+        const px = x1 + (x2 - x1) * t;
+        const py = y1 + (y2 - y1) * t;
+        ctx.beginPath();
+        ctx.arc(px, py, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawScene() {
+      const w = canvas.width / (window.devicePixelRatio || 1);
+      const h = canvas.height / (window.devicePixelRatio || 1);
+      ctx.clearRect(0, 0, w, h);
+
+      // خلفية الطاولة
+      ctx.fillStyle = "#DCE4EA";
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "#CBD5E1";
+      ctx.fillRect(0, h - 42, w, 42);
+      ctx.strokeStyle = "#94A3B8";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, h - 42);
+      ctx.lineTo(w, h - 42);
+      ctx.stroke();
+
+      const intensity = Number(slider.value) / 100;
+      const glowLevel = isRunning && !isFinished ? intensity : 0;
+
+      if (currentTab === 0) {
+        // النشاط 01: سقوط حجر مربوط بخيط ملفوف مباشرة حول محور الدينامو
+        const dynamoX = w * 0.42;
+        const dynamoY = h * 0.36;
+        const bulbX = w * 0.78;
+        const bulbY = h - 78;
+
+        // حامل الدينامو
+        ctx.fillStyle = "#475569";
+        ctx.fillRect(dynamoX - 38, dynamoY + 26, 76, 12);
+        ctx.fillRect(dynamoX - 10, dynamoY + 38, 20, h - 42 - (dynamoY + 38));
+
+        // رسم الدينامو أولاً
+        drawDynamo(dynamoX, dynamoY, angle * 1.4);
+
+        // لفات الخيط حول محور الدينامو (تتناقص تدريجياً مع نزول الحجر)
+        const maxCoils = 7;
+        const remainingCoils = Math.max(0, Math.round(maxCoils * (1 - stoneProgress)));
+        ctx.save();
+        ctx.strokeStyle = "#92400E";
+        ctx.lineWidth = 3.2;
+        for (let i = 0; i < remainingCoils; i++) {
+          ctx.beginPath();
+          ctx.arc(dynamoX, dynamoY, 13 + i * 2.2, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // نقطة خروج الخيط من محور الدينامو
+        const ropeX = dynamoX - (13 + remainingCoils * 1.2);
+        const stoneTop = dynamoY + 34;
+        const stoneBottom = h - 88;
+        const stoneY = stoneTop + stoneProgress * (stoneBottom - stoneTop);
+
+        // الخيط المتدلي المربوط بالحجر
+        ctx.strokeStyle = "#78350F";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(ropeX, dynamoY);
+        ctx.lineTo(ropeX, stoneY + 4);
+        ctx.stroke();
+
+        // عقدة ربط الخيط بالحجر
+        ctx.fillStyle = "#92400E";
+        ctx.beginPath();
+        ctx.arc(ropeX, stoneY + 4, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // رسم الحجر المربوط
+        ctx.fillStyle = "#6B7280";
+        ctx.strokeStyle = "#374151";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(ropeX - 20, stoneY + 12);
+        ctx.lineTo(ropeX - 6, stoneY + 4);
+        ctx.lineTo(ropeX + 18, stoneY + 8);
+        ctx.lineTo(ropeX + 24, stoneY + 28);
+        ctx.lineTo(ropeX + 2, stoneY + 40);
+        ctx.lineTo(ropeX - 22, stoneY + 32);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // سلك التوصيل بين الدينامو والمصباح
+        ctx.strokeStyle = "#1E293B";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(dynamoX + 26, dynamoY + 4);
+        ctx.lineTo(bulbX - 16, bulbY + 32);
+        ctx.stroke();
+
+        if (isRunning && !isFinished) {
+          drawArrowParticles(dynamoX + 26, dynamoY + 4, bulbX - 16, bulbY + 32, 5, time * 0.9, "#F59E0B");
+        }
+
+        drawBulb(bulbX, bulbY, glowLevel);
+
+        drawLabel("حجر مربوط بخيط", isRunning && !isFinished ? "(يسقط)" : "(ساكن)", ropeX - 48, stoneY + 24);
+        drawLabel("دينامو", isRunning && !isFinished ? "(يدور ويغذي)" : "", dynamoX, dynamoY - 46);
+        drawLabel("مصباح", isRunning && !isFinished ? "(يتوهج)" : "(منطفئ)", bulbX, bulbY - 46);
+      } else if (currentTab === 1) {
+        // النشاط 02: تدفق الماء من الحنفية مباشرة على العنفة
+        const tapX = w * 0.24;
+        const tapY = h * 0.18;
+        const turbineX = tapX + 28; // الماء يسقط مباشرة على العنفة
+        const turbineY = h - 84;
+        const dynamoX = w * 0.56;
+        const dynamoY = h - 72;
+        const bulbX = w * 0.82;
+        const bulbY = h - 78;
+
+        // حنفية الماء
+        ctx.fillStyle = "#475569";
+        ctx.fillRect(tapX - 48, tapY - 12, 84, 18);
+        ctx.fillRect(tapX + 20, tapY - 12, 16, 36);
+        ctx.fillStyle = "#00B8B8";
+        ctx.fillRect(tapX + 10, tapY - 26, 36, 8);
+
+        // تدفق الماء عند التشغيل مباشرة فوق شفرات العنفة
+        if (isRunning) {
+          const streamW = 7 + intensity * 12;
+          ctx.fillStyle = "rgba(14, 165, 233, 0.82)";
+          ctx.fillRect(turbineX - streamW / 2, tapY + 24, streamW, turbineY - tapY - 24);
+          // قطرات ماء متساقطة
+          for (let i = 0; i < 6; i++) {
+            const dy = ((time * 185 * intensity + i * 32) % (turbineY - tapY - 24));
+            ctx.fillStyle = "#BAE6FD";
+            ctx.beginPath();
+            ctx.arc(turbineX + Math.sin(i + time * 5) * 4, tapY + 24 + dy, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // السير بين العنفة والدينامو
+        ctx.strokeStyle = "#334155";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(turbineX + 10, turbineY - 22);
+        ctx.lineTo(dynamoX + 10, dynamoY - 22);
+        ctx.moveTo(turbineX + 10, turbineY + 22);
+        ctx.lineTo(dynamoX + 10, dynamoY + 22);
+        ctx.stroke();
+
+        // العنفة (الناعورة)
+        ctx.save();
+        ctx.translate(turbineX, turbineY);
+        ctx.rotate(angle);
+        ctx.fillStyle = "#92400E";
+        for (let i = 0; i < 8; i++) {
+          ctx.save();
+          ctx.rotate((i * Math.PI) / 4);
+          ctx.fillRect(-5, -36, 10, 72);
+          ctx.restore();
+        }
+        ctx.fillStyle = "#475569";
+        ctx.beginPath();
+        ctx.arc(0, 0, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // سلك التوصيل
+        ctx.strokeStyle = "#1E293B";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(dynamoX + 25, dynamoY + 8);
+        ctx.lineTo(bulbX - 16, bulbY + 32);
+        ctx.stroke();
+
+        if (isRunning) {
+          drawArrowParticles(dynamoX + 25, dynamoY + 8, bulbX - 16, bulbY + 32, 4, time * 0.9, "#F59E0B");
+        }
+
+        drawDynamo(dynamoX, dynamoY, angle * 1.4);
+        drawBulb(bulbX, bulbY, glowLevel);
+
+        drawLabel("ماء", isRunning ? "(يتدفق)" : "(متوقف)", tapX + 28, tapY - 38);
+        drawLabel("عنفة", isRunning ? "(تدور وتدير)" : "", turbineX, turbineY - 52);
+        drawLabel("دينامو", isRunning ? "(يدور ويغذي)" : "", dynamoX, dynamoY - 42);
+        drawLabel("مصباح", isRunning ? "(يتوهج)" : "(منطفئ)", bulbX, bulbY - 46);
+      } else {
+        // النشاط 03: الخلايا الكهروضوئية
+        const sunX = w * 0.2;
+        const sunY = h * 0.24;
+        const panelX = w * 0.45;
+        const panelY = h - 105;
+        const bulbX = w * 0.8;
+        const bulbY = h - 78;
+
+        // الشمس
+        ctx.save();
+        if (isRunning) {
+          const sunGrad = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, 55 + intensity * 30);
+          sunGrad.addColorStop(0, "rgba(253, 224, 71, 0.95)");
+          sunGrad.addColorStop(1, "rgba(253, 224, 71, 0)");
+          ctx.fillStyle = sunGrad;
+          ctx.beginPath();
+          ctx.arc(sunX, sunY, 55 + intensity * 30, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = isRunning ? "#FACC15" : "#94A3B8";
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 28, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // أشعة الشمس نحو اللوح
+        if (isRunning) {
+          ctx.strokeStyle = `rgba(234, 179, 8, ${0.4 + intensity * 0.6})`;
+          ctx.lineWidth = 3;
+          for (let i = -1; i <= 1; i++) {
+            ctx.beginPath();
+            ctx.moveTo(sunX + 26, sunY + 18 + i * 10);
+            ctx.lineTo(panelX - 20, panelY - 12 + i * 14);
+            ctx.stroke();
+          }
+          drawArrowParticles(sunX + 26, sunY + 18, panelX - 20, panelY - 12, 4, time * 0.8, "#FDE047");
+        }
+
+        // اللوح الشمسي (خلايا كهروضوئية)
+        ctx.save();
+        ctx.translate(panelX, panelY);
+        // حامل اللوح
+        ctx.fillStyle = "#475569";
+        ctx.fillRect(-6, 15, 12, 48);
+        // جسم اللوح مائل
+        ctx.rotate(-0.42);
+        ctx.fillStyle = isRunning ? "#0369A1" : "#1E3A5F";
+        ctx.strokeStyle = "#CBD5E1";
+        ctx.lineWidth = 3;
+        ctx.fillRect(-52, -32, 104, 64);
+        ctx.strokeRect(-52, -32, 104, 64);
+        // خطوط الشبكة
+        ctx.strokeStyle = "rgba(255,255,255,0.45)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-18, -32); ctx.lineTo(-18, 32);
+        ctx.moveTo(18, -32); ctx.lineTo(18, 32);
+        ctx.moveTo(-52, 0); ctx.lineTo(52, 0);
+        ctx.stroke();
+        ctx.restore();
+
+        // أسلاك التيار الكهربائي
+        ctx.strokeStyle = "#1E293B";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(panelX + 35, panelY + 28);
+        ctx.lineTo(bulbX - 16, bulbY + 32);
+        ctx.stroke();
+
+        if (isRunning) {
+          drawArrowParticles(panelX + 35, panelY + 28, bulbX - 16, bulbY + 32, 5, time * 0.9, "#00B8B8");
+        }
+
+        drawBulb(bulbX, bulbY, glowLevel);
+
+        drawLabel("شمس", isRunning ? "(تشع وتضيء)" : "(غير نشطة)", sunX, sunY - 40);
+        drawLabel("خلايا كهروضوئية", isRunning ? "(تثار وتغذي)" : "", panelX, panelY - 58);
+        drawLabel("مصباح", isRunning ? "(يتوهج)" : "(منطفئ)", bulbX, bulbY - 46);
+      }
+    }
+
+    // حلقة التحريك
+    let lastTs = 0;
+    function animate(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (isRunning && !isFinished) {
+        const intensity = Number(slider.value) / 100;
+        time += dt;
+        angle += dt * (2.5 + intensity * 7);
+
+        if (currentTab === 0) {
+          stoneProgress += dt * (0.08 + intensity * 0.22);
+          if (stoneProgress >= 1) {
+            stoneProgress = 1;
+            isRunning = false;
+            isFinished = true;
+            playBtn.disabled = true;
+            pauseBtn.disabled = true;
+            statusBadge.textContent = "اكتمل السقوط";
+            statusBadge.className = "text-xs font-bold px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/50";
+            observationBox.innerHTML = activities[0].doneText;
+            updateGlowUI(0);
+            updateChainHighlight(-1);
+          } else {
+            updateGlowUI(intensity);
+            const len = activities[currentTab].chain.length;
+            activeChainIndex = Math.floor(time * 1.4) % len;
+            updateChainHighlight(activeChainIndex);
+          }
+        } else {
+          updateGlowUI(intensity);
+          const len = activities[currentTab].chain.length;
+          activeChainIndex = Math.floor(time * 1.4) % len;
+          updateChainHighlight(activeChainIndex);
+        }
+
+        drawScene();
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    // أحداث الأزرار والتبويبات
+    tabBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        setTab(Number(btn.dataset.tab));
+      });
+    });
+
+    playBtn.addEventListener("click", () => {
+      if (isFinished) return;
+      isRunning = true;
+      playBtn.disabled = true;
+      pauseBtn.disabled = false;
+      statusBadge.textContent = "قيد التشغيل";
+      statusBadge.className = "text-xs font-bold px-3 py-1 rounded-full bg-tealActive/20 text-teal-200 border border-tealActive/60";
+      observationBox.innerHTML = activities[currentTab].runningText;
+    });
+
+    pauseBtn.addEventListener("click", () => {
+      isRunning = false;
+      playBtn.disabled = false;
+      pauseBtn.disabled = true;
+      statusBadge.textContent = "متوقفة مؤقتاً";
+      statusBadge.className = "text-xs font-bold px-3 py-1 rounded-full bg-slate-700 text-slate-200 border border-slate-500";
+      updateGlowUI(0);
+      drawScene();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      setTab(currentTab);
+    });
+
+    slider.addEventListener("input", () => {
+      sliderValue.textContent = slider.value + "%";
+      if (isRunning && !isFinished) {
+        updateGlowUI(Number(slider.value) / 100);
+      }
+      drawScene();
+    });
+
+    // التشغيل الأولي
+    window.addEventListener("load", () => {
+      resizeCanvas();
+      setTab(0);
+      requestAnimationFrame(animate);
+    });
+  </script>
+</body>
+</html>
