@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محاكاة تفاعلية: تفاعل كبريتات النحاس مع الحديد والكشف عن النواتج</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #3b82f6;
+            --accent: #059669;
+            --bg-glass: rgba(255, 255, 255, 0.95);
+            --copper: #c25934;
+            --blue-solution: #2563eb;
+            --green-solution: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+        }
+
+        header {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 15px 25px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            color: #38bdf8;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+
+        .main-container {
+            display: grid;
+            grid-template-columns: 2.2fr 1fr;
+            gap: 15px;
+            flex-grow: 1;
+        }
+
+        .simulation-area {
+            background: var(--bg-glass);
+            border-radius: 12px;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            color: #0f172a;
+            position: relative;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .sidebar {
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .panel-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #38bdf8;
+            border-bottom: 2px solid #334155;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .card-header {
+            font-size: 1.05rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 15px;
+            text-align: center;
+            width: 100%;
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 6px;
+        }
+
+        /* Beaker & Setup */
+        .lab-setup {
+            width: 100%;
+            height: 280px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+        }
+
+        .stand {
+            position: absolute;
+            left: 20px;
+            bottom: 10px;
+            width: 12px;
+            height: 250px;
+            background: #64748b;
+            border-radius: 3px;
+        }
+        .stand-base {
+            position: absolute;
+            left: 5px;
+            bottom: 0;
+            width: 110px;
+            height: 12px;
+            background: #334155;
+            border-radius: 3px;
+        }
+        .clamp {
+            position: absolute;
+            left: 20px;
+            top: 40px;
+            width: 110px;
+            height: 8px;
+            background: #475569;
+        }
+
+        .beaker {
+            width: 140px;
+            height: 180px;
+            border: 4px solid rgba(148, 163, 184, 0.8);
+            border-top: none;
+            border-bottom-left-radius: 16px;
+            border-bottom-right-radius: 16px;
+            position: relative;
+            background: rgba(255, 255, 255, 0.3);
+            overflow: hidden;
+            box-shadow: inset 0 -20px 30px rgba(255,255,255,0.4);
+            margin-bottom: 10px;
+            margin-left: 20px;
+        }
+
+        .solution {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 120px;
+            background: rgba(37, 99, 235, 0.65); /* blue */
+            transition: background 1s ease;
+        }
+
+        .nail-container {
+            position: absolute;
+            top: 25px;
+            left: 140px;
+            width: 16px;
+            height: 160px;
+            transition: transform 0.5s ease;
+            z-index: 5;
+        }
+
+        .nail {
+            width: 100%;
+            height: 100%;
+            background: #94a3b8;
+            clip-path: polygon(10% 0%, 90% 0%, 90% 90%, 50% 100%, 10% 90%);
+            border-radius: 2px;
+            position: relative;
+            box-shadow: inset -2px 0 5px rgba(0,0,0,0.2);
+        }
+
+        .copper-coating {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 0%;
+            background: linear-gradient(90deg, #b45309 0%, #c2410c 50%, #9a3412 100%);
+            transition: height 0.2s linear;
+        }
+
+        /* Test Tubes Area */
+        .test-tubes-rack {
+            display: flex;
+            gap: 25px;
+            justify-content: center;
+            align-items: flex-end;
+            height: 250px;
+            width: 100%;
+            position: relative;
+        }
+
+        .rack-frame {
+            position: absolute;
+            bottom: 0;
+            width: 85%;
+            height: 80px;
+            border: 3px solid #cbd5e1;
+            border-radius: 8px;
+            background: rgba(241, 245, 249, 0.4);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .test-tube {
+            width: 42px;
+            height: 160px;
+            border: 3px solid rgba(148, 163, 184, 0.8);
+            border-top: none;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            position: relative;
+            background: rgba(255, 255, 255, 0.2);
+            z-index: 2;
+            margin-bottom: 5px;
+            overflow: hidden;
+        }
+
+        .tube-liquid {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 45px;
+            background: rgba(16, 185, 129, 0.3); /* green FeSO4 */
+            transition: all 0.5s ease;
+        }
+
+        .precipitate {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 0px;
+            transition: height 1s ease;
+        }
+
+        .precipitate.white {
+            background: linear-gradient(to top, rgba(255,255,255,0.95), rgba(226,232,240,0.7));
+        }
+
+        .precipitate.green {
+            background: linear-gradient(to top, #14532d, #15803d);
+        }
+
+        .dropper {
+            position: absolute;
+            top: -10px;
+            width: 18px;
+            height: 55px;
+            background: #cbd5e1;
+            border-radius: 3px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: transform 0.2s;
+        }
+        .dropper:hover {
+            transform: translateY(2px);
+        }
+        .bulb {
+            width: 24px;
+            height: 20px;
+            background: #ef4444;
+            border-radius: 50% 50% 0 0;
+        }
+        .tip {
+            width: 4px;
+            height: 12px;
+            background: #94a3b8;
+            margin-top: auto;
+        }
+
+        .drop {
+            position: absolute;
+            width: 6px;
+            height: 10px;
+            border-radius: 50%;
+            background: #38bdf8;
+            top: 45px;
+            opacity: 0;
+            transform: translateY(0);
+        }
+
+        /* Microscopic Zoom Window */
+        .micro-lens {
+            position: absolute;
+            bottom: 15px;
+            left: 20px;
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            border: 4px solid #3b82f6;
+            background: #0f172a;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            z-index: 10;
+        }
+
+        .micro-title {
+            font-size: 0.65rem;
+            color: #38bdf8;
+            text-align: center;
+            background: rgba(0,0,0,0.7);
+            width: 100%;
+            padding: 2px 0;
+        }
+
+        .particle-box {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.55rem;
+            font-weight: bold;
+            color: white;
+            transition: all 1s ease;
+        }
+
+        .particle.cu { background: #2563eb; width: 14px; height: 14px; }
+        .particle.fe { background: #64748b; width: 14px; height: 14px; }
+        .particle.fe2 { background: #10b981; width: 14px; height: 14px; }
+        .particle.cu-metal { background: #c2410c; width: 14px; height: 14px; border: 1px solid #f97316; }
+
+        /* Controls */
+        .control-btn {
+            background: var(--primary-light);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .control-btn:hover {
+            background: var(--primary);
+        }
+
+        .btn-reset {
+            background: #475569;
+        }
+        .btn-reset:hover { background: #334155; }
+
+        .btn-drop {
+            background: #059669;
+            font-size: 0.85rem;
+            padding: 6px 12px;
+            margin-top: 5px;
+        }
+
+        .slider-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            color: #cbd5e1;
+            font-size: 0.85rem;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--primary-light);
+        }
+
+        .observations {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        .equation-box {
+            background: #0f172a;
+            border: 1px solid #1e40af;
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: #67e8f9;
+        }
+
+        .badge {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .status-badge {
+            background: #1e293b;
+            color: #38bdf8;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            border: 1px solid #38bdf8;
+        }
+
+        .alert-info {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #166534;
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            text-align: center;
+            width: 100%;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div>
+            <h1>🔬 محاكاة تفاعلية: تفاعل كبريتات النحاس مع الحديد</h1>
+            <div class="subtitle">محاكاة مخبرية تفاعلية لتجربة السنة الرابعة متوسط - كيمياء</div>
+        </div>
+        <div style="display: flex; gap: 15px; align-items: center;">
+            <div class="status-badge" id="sim-status">الحالة: جاهز للبدء</div>
+            <div class="status-badge" id="timer">الوقت: 0.0 ثا</div>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <div class="simulation-area">
+            <!-- Left Panel: Main Reaction -->
+            <div class="card">
+                <div class="card-header">التفاعل الرئيسي: مسمار الحديد في CuSO₄</div>
+                
+                <div class="lab-setup">
+                    <div class="stand-base"></div>
+                    <div class="stand"></div>
+                    <div class="clamp"></div>
+                    
+                    <div class="beaker">
+                        <div class="solution" id="beaker-solution"></div>
+                    </div>
+                    
+                    <div class="nail-container" id="nail-obj">
+                        <div class="nail">
+                            <div class="copper-coating" id="copper-coating"></div>
+                        </div>
+                    </div>
+
+                    <!-- Labels -->
+                    <span style="position: absolute; right: 20px; top: 15px; font-size: 0.75rem; background: #e2e8f0; padding: 2px 5px; border-radius: 3px;">مسمار حديدي (Fe)</span>
+                    <span style="position: absolute; right: 10px; bottom: 85px; font-size: 0.75rem; background: #dbeafe; color: #1e40af; padding: 2px 5px; border-radius: 3px;" id="sol-label">محلول كبريتات النحاس CuSO₄ (أزرق)</span>
+                    <span style="position: absolute; left: 15px; bottom: 120px; font-size: 0.75rem; background: #ffedd5; color: #9a3412; padding: 2px 5px; border-radius: 3px; display:none;" id="cu-label">طبقة نحاس حمراء (Cu)</span>
+                </div>
+
+                <!-- Microscopic lens inside the card -->
+                <div class="micro-lens">
+                    <div class="micro-title">رؤية مجهرية (أيونات وذرات)</div>
+                    <div class="particle-box" id="particle-container"></div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Testing Products -->
+            <div class="card">
+                <div class="card-header">الكشف عن نواتج التفاعل (الترشيح والاختبار)</div>
+                
+                <div class="test-tubes-rack">
+                    <div class="rack-frame"></div>
+                    
+                    <!-- Tube 1 -->
+                    <div style="display: flex; flex-direction: column; align-items: center; position: relative;">
+                        <span style="font-size: 0.7rem; color: #475569; margin-bottom: 4px;">كلور الباريوم BaCl₂</span>
+                        <div class="dropper" id="dropper-ba" onclick="triggerTest(1)">
+                            <div class="bulb"></div>
+                            <div class="tip"></div>
+                            <div class="drop" id="drop-ba"></div>
+                        </div>
+                        <div class="test-tube">
+                            <div class="tube-liquid" id="tube1-liq"></div>
+                            <div class="precipitate white" id="precip1"></div>
+                        </div>
+                        <span style="font-weight: bold; font-size: 0.75rem;">الأنبوب 1 (كشف SO₄²⁻)</span>
+                        <button class="control-btn btn-drop" onclick="triggerTest(1)">إضافة BaCl₂</button>
+                        <span style="font-size: 0.65rem; color: #64748b; margin-top: 2px;" id="tube1-result">-</span>
+                    </div>
+
+                    <!-- Tube 2 -->
+                    <div style="display: flex; flex-direction: column; align-items: center; position: relative;">
+                        <span style="font-size: 0.7rem; color: #475569; margin-bottom: 4px;">هيدروكسيد الصوديوم NaOH</span>
+                        <div class="dropper" id="dropper-na" onclick="triggerTest(2)">
+                            <div class="bulb"></div>
+                            <div class="tip"></div>
+                            <div class="drop" id="drop-na"></div>
+                        </div>
+                        <div class="test-tube">
+                            <div class="tube-liquid" id="tube2-liq"></div>
+                            <div class="precipitate green" id="precip2"></div>
+                        </div>
+                        <span style="font-weight: bold; font-size: 0.75rem;">الأنبوب 2 (كشف Fe²⁺)</span>
+                        <button class="control-btn btn-drop" onclick="triggerTest(2)">إضافة NaOH</button>
+                        <span style="font-size: 0.65rem; color: #64748b; margin-top: 2px;" id="tube2-result">-</span>
+                    </div>
+                </div>
+
+                <div class="alert-info" id="testing-hint">يجب إنهاء تفاعل المسمار أولاً للحصول على المحلول الناتج!</div>
+            </div>
+        </div>
+
+        <!-- Sidebar: Control Panel & Observations -->
+        <div class="sidebar">
+            <div class="panel-title">لوحة التحكم والمراقبة</div>
+            
+            <button class="control-btn" id="btn-start" onclick="toggleSimulation()">▶ غمر المسمار وبدء التفاعل</button>
+            <button class="control-btn btn-reset" onclick="resetSimulation()">🔄 إعادة ضبط المحاكاة</button>
+
+            <div class="slider-group">
+                <label>تركيز كبريتات النحاس CuSO₄: <span id="val-conc">1.0</span> mol/L</label>
+                <input type="range" id="param-conc" min="0.2" max="2.0" step="0.1" value="1.0" oninput="updateParams()">
+            </div>
+
+            <div class="slider-group">
+                <label>سرعة التفاعل: <span id="val-speed">1x</span></label>
+                <input type="range" id="param-speed" min="1" max="4" step="1" value="1" oninput="updateParams()">
+            </div>
+
+            <div class="panel-title">الملاحظات الحية</div>
+            <div class="observations" id="obs-log">
+                <div>• المحاكاة جاهزة. اضغط على زر البدء لغمر مسمار الحديد.</div>
+            </div>
+
+            <div class="panel-title">المعادلات الكيميائية</div>
+            <div class="equation-box">
+                <strong>المعادلة الشاردية الإجمالية:</strong><br>
+                <span style="color: #38bdf8;">Fe(s) + (Cu²⁺ + SO₄²⁻)(aq) → (Fe²⁺ + SO₄²⁻)(aq) + Cu(s)</span>
+                <hr style="border-color: #1e3a8a; margin: 6px 0;">
+                <strong>المعادلة الإحصائية:</strong><br>
+                <span style="color: #34d399;">Fe(s) + CuSO₄(aq) → FeSO₄(aq) + Cu(s)</span>
+                <hr style="border-color: #1e3a8a; margin: 6px 0;">
+                <strong>التفسير المجهري:</strong><br>
+                <span>أكسدة الحديد: Fe → Fe²⁺ + 2é</span><br>
+                <span>إرجاع النحاس: Cu²⁺ + 2é → Cu</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isRunning = false;
+        let progress = 0; // 0 to 100
+        let timeElapsed = 0;
+        let animationInterval = null;
+        let reactionComplete = false;
+
+        const btnStart = document.getElementById('btn-start');
+        const timerEl = document.getElementById('timer');
+        const statusEl = document.getElementById('sim-status');
+        const copperCoating = document.getElementById('copper-coating');
+        const beakerSolution = document.getElementById('beaker-solution');
+        const obsLog = document.getElementById('obs-log');
+        const nailObj = document.getElementById('nail-obj');
+        const cuLabel = document.getElementById('cu-label');
+        const solLabel = document.getElementById('sol-label');
+
+        function updateParams() {
+            document.getElementById('val-conc').innerText = document.getElementById('param-conc').value;
+            document.getElementById('val-speed').innerText = document.getElementById('param-speed').value + 'x';
+        }
+
+        function addLog(text) {
+            const div = document.createElement('div');
+            div.innerHTML = `• ${text}`;
+            obsLog.appendChild(div);
+            obsLog.scrollTop = obsLog.scrollHeight;
+        }
+
+        function toggleSimulation() {
+            if (reactionComplete) return;
+            if (!isRunning) {
+                isRunning = true;
+                btnStart.innerText = "⏸ إيقاف مؤقت";
+                btnStart.style.backgroundColor = "#d97706";
+                statusEl.innerText = "الحالة: جارٍ التفاعل...";
+                nailObj.style.transform = "translateY(55px)"; // submerges the nail
+                addLog("تم غمر مسمار الحديد في محلول CuSO₄.");
+                startReaction();
+            } else {
+                isRunning = false;
+                btnStart.innerText = "▶ استئناف التفاعل";
+                btnStart.style.backgroundColor = "#3b82f6";
+                statusEl.innerText = "الحالة: متوقف مؤقتاً";
+                clearInterval(animationInterval);
+            }
+        }
+
+        function startReaction() {
+            const speed = parseInt(document.getElementById('param-speed').value);
+            animationInterval = setInterval(() => {
+                progress += 0.5 * speed;
+                timeElapsed += 0.1 * speed;
+                timerEl.innerText = `الوقت: ${timeElapsed.toFixed(1)} ثا`;
+
+                // Update Copper Coating
+                copperCoating.style.height = `${Math.min(progress, 75)}%`;
+                
+                // Transition solution color from blue to green
+                const blueVal = Math.max(37, 235 - progress * 2);
+                const greenVal = Math.min(185, 99 + progress * 0.8);
+                const redVal = Math.min(16, progress * 0.15);
+                beakerSolution.style.backgroundColor = `rgba(${redVal}, ${greenVal}, ${blueVal}, 0.65)`;
+
+                if (progress >= 30 && progress < 32) {
+                    addLog("بداية ترسب طبقة حمراء من النحاس (Cu) على الجزء المغمور.");
+                    cuLabel.style.display = "block";
+                }
+                if (progress >= 60 && progress < 62) {
+                    addLog("تلاشي اللون الأزرق تدريجياً وظهور اللون الأخضر الفاتح (Fe²⁺).");
+                    solLabel.innerHTML = "محلول كبريتات الحديد الثنائي FeSO₄ (أخضر)";
+                }
+
+                updateParticles();
+
+                if (progress >= 100) {
+                    clearInterval(animationInterval);
+                    isRunning = false;
+                    reactionComplete = true;
+                    btnStart.innerText = "✅ اكتمل التفاعل";
+                    btnStart.style.backgroundColor = "#059669";
+                    btnStart.disabled = true;
+                    statusEl.innerText = "الحالة: انتهى التفاعل";
+                    addLog("اكتمل التفاعل: تآكل جزء من الحديد وترسب كامل النحاس.");
+                    addLog("أصبح المحلول جاهزاً للكشف في الأنابيب.");
+                    document.getElementById('testing-hint').innerHTML = "المحلول جاهز! اضغط على الكواشف لاختبار النواتج.";
+                    document.getElementById('testing-hint').style.background = "#dcfce7";
+                    document.getElementById('testing-hint').style.color = "#15803d";
+                }
+            }, 100);
+        }
+
+        // Particle Microscopic view
+        const pContainer = document.getElementById('particle-container');
+        function initParticles() {
+            pContainer.innerHTML = '';
+            for (let i = 0; i < 15; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle cu';
+                p.style.left = Math.random() * 80 + 10 + '%';
+                p.style.top = Math.random() * 70 + 15 + '%';
+                p.innerText = 'Cu²⁺';
+                pContainer.appendChild(p);
+            }
+            for (let i = 0; i < 6; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle fe';
+                p.style.left = '75%';
+                p.style.top = (15 + i * 12) + '%';
+                p.innerText = 'Fe';
+                pContainer.appendChild(p);
+            }
+        }
+
+        function updateParticles() {
+            if (Math.random() > 0.4) {
+                const cuIons = document.querySelectorAll('.particle.cu');
+                if (cuIons.length > 0) {
+                    const randomCu = cuIons[Math.floor(Math.random() * cuIons.length)];
+                    randomCu.className = 'particle cu-metal';
+                    randomCu.innerText = 'Cu';
+                    randomCu.style.left = '70%';
+                }
+                const feAtoms = document.querySelectorAll('.particle.fe');
+                if (feAtoms.length > 0) {
+                    const randomFe = feAtoms[Math.floor(Math.random() * feAtoms.length)];
+                    randomFe.className = 'particle fe2';
+                    randomFe.innerText = 'Fe²⁺';
+                    randomFe.style.left = Math.random() * 50 + 10 + '%';
+                    randomFe.style.top = Math.random() * 60 + 20 + '%';
+                }
+            }
+        }
+
+        // Testing mechanism
+        function triggerTest(tubeNum) {
+            if (!reactionComplete) {
+                alert("يرجى بدء التفاعل الرئيسي أولاً والانتظار حتى يتشكل المحلول الناتج!");
+                return;
+            }
+
+            if (tubeNum === 1) {
+                const drop = document.getElementById('drop-ba');
+                const precip = document.getElementById('precip1');
+                const resText = document.getElementById('tube1-result');
+                
+                drop.style.opacity = '1';
+                drop.style.transform = 'translateY(110px)';
+                drop.style.transition = 'transform 0.8s ease-in, opacity 0.8s';
+                
+                setTimeout(() => {
+                    drop.style.opacity = '0';
+                    precip.style.height = '28px';
+                    resText.innerHTML = "<b>راسب أبيض BaSO₄</b><br>(دليل على شوارد الكبريتات)";
+                    resText.style.color = "#1e40af";
+                    addLog("إضافة BaCl₂ للأنبوب 1: تشكل راسب أبيض BaSO₄ (تأكيد وجود SO₄²⁻).");
+                }, 800);
+            } else if (tubeNum === 2) {
+                const drop = document.getElementById('drop-na');
+                const precip = document.getElementById('precip2');
+                const resText = document.getElementById('tube2-result');
+                
+                drop.style.opacity = '1';
+                drop.style.transform = 'translateY(110px)';
+                drop.style.transition = 'transform 0.8s ease-in, opacity 0.8s';
+                
+                setTimeout(() => {
+                    drop.style.opacity = '0';
+                    precip.style.height = '28px';
+                    resText.innerHTML = "<b>راسب أخضر Fe(OH)₂</b><br>(دليل على شوارد الحديد II)";
+                    resText.style.color = "#15803d";
+                    addLog("إضافة NaOH للأنبوب 2: تشكل راسب أخضر فاتح Fe(OH)₂ (تأكيد وجود Fe²⁺).");
+                }, 800);
+            }
+        }
+
+        function resetSimulation() {
+            clearInterval(animationInterval);
+            isRunning = false;
+            reactionComplete = false;
+            progress = 0;
+            timeElapsed = 0;
+            
+            btnStart.innerText = "▶ غمر المسمار وبدء التفاعل";
+            btnStart.style.backgroundColor = "var(--primary-light)";
+            btnStart.disabled = false;
+            
+            timerEl.innerText = "الوقت: 0.0 ثا";
+            statusEl.innerText = "الحالة: جاهز للبدء";
+            
+            nailObj.style.transform = "translateY(0px)";
+            copperCoating.style.height = "0%";
+            beakerSolution.style.backgroundColor = "rgba(37, 99, 235, 0.65)";
+            
+            document.getElementById('precip1').style.height = "0px";
+            document.getElementById('precip2').style.height = "0px";
+            document.getElementById('tube1-result').innerText = "-";
+            document.getElementById('tube2-result').innerText = "-";
+            
+            document.getElementById('drop-ba').style.transform = "translateY(0)";
+            document.getElementById('drop-ba').style.opacity = "0";
+            document.getElementById('drop-na').style.transform = "translateY(0)";
+            document.getElementById('drop-na').style.opacity = "0";
+            
+            document.getElementById('testing-hint').innerHTML = "يجب إنهاء تفاعل المسمار أولاً للحصول على المحلول الناتج!";
+            document.getElementById('testing-hint').style.background = "#f0fdf4";
+            document.getElementById('testing-hint').style.color = "#166534";
+            
+            cuLabel.style.display = "none";
+            solLabel.innerHTML = "محلول كبريتات النحاس CuSO₄ (أزرق)";
+            
+            obsLog.innerHTML = "<div>• المحاكاة جاهزة. اضغط على زر البدء لغمر مسمار الحديد.</div>";
+            initParticles();
+        }
+
+        initParticles();
+    </script>
+</body>
+</html>
