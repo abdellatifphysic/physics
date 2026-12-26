@@ -3,390 +3,53 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>محاكاة تفاعل حمض كلور الماء مع كربونات الكالسيوم - الأستاذ عبد اللطيف للفيزياء</title>
+<title>محاكيات السنة الرابعة متوسط (4AM) - الأستاذ عبد اللطيف للفيزياء</title>
 <style>
-  :root {
-    --bg: #f1f5f9;
-    --card: #ffffff;
-    --primary: #0369a1;
-    --accent: #0284c7;
-    --text: #0f172a;
-    --muted: #475569;
-    --border: #cbd5e1;
-  }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
-  body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
-  header {
-    background: linear-gradient(135deg, #0f172a, #0369a1);
-    color: #fff;
-    padding: 20px;
-    text-align: center;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
-  }
-  header h1 { font-size: 1.5rem; margin-bottom: 6px; }
-  header .sub { font-size: 0.95rem; opacity: 0.92; }
-  .back-btn {
-    display: inline-block;
-    margin-top: 10px;
-    background: rgba(255,255,255,0.18);
-    color: #fff;
-    text-decoration: none;
-    padding: 6px 14px;
-    border-radius: 999px;
-    font-size: 0.88rem;
-    border: 1px solid rgba(255,255,255,0.35);
-  }
-  .container { max-width: 1050px; margin: 20px auto; padding: 0 14px; display: flex; flex-direction: column; gap: 18px; }
-  .tabs { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-  .tab-btn {
-    padding: 10px 18px;
-    border: 1px solid var(--border);
-    background: #fff;
-    color: var(--text);
-    border-radius: 10px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: 0.2s;
-  }
-  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); display: none; }
-  .panel.active { display: block; }
-  .panel h2 { color: var(--primary); font-size: 1.2rem; margin-bottom: 12px; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; }
-  .controls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 14px; }
-  .btn {
-    background: var(--accent);
-    color: #fff;
-    border: none;
-    padding: 10px 18px;
-    border-radius: 10px;
-    font-weight: 700;
-    cursor: pointer;
-    font-size: 0.95rem;
-    transition: 0.2s;
-  }
-  .btn:hover { background: var(--primary); }
-  .btn.reset { background: #64748b; }
-  .btn.reset:hover { background: #475569; }
-  .btn.success { background: #15803d; }
-  .lab-box {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-  svg { max-width: 100%; height: auto; }
-  .obs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 14px; }
-  .obs-card { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px; padding: 12px; font-size: 0.92rem; }
-  .obs-card strong { color: #0369a1; display: block; margin-bottom: 4px; }
-  .tests-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-  .test-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; text-align: center; }
-  .tube-wrap { height: 190px; display: flex; align-items: flex-end; justify-content: center; margin: 12px 0; }
-  .tube {
-    width: 68px;
-    height: 160px;
-    border: 3px solid #334155;
-    border-top: none;
-    border-radius: 0 0 34px 34px;
-    position: relative;
-    overflow: hidden;
-    background: #fff;
-  }
-  .liquid {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 92px;
-    background: rgba(226, 232, 240, 0.55);
-    transition: background 0.8s;
-  }
-  .precipitate {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 0;
-    background: #f8fafc;
-    transition: height 1.2s, background 1.4s;
-  }
-  .eq-box {
-    background: #f8fafc;
-    border: 1px solid #cbd5e1;
-    border-right: 5px solid var(--primary);
-    border-radius: 10px;
-    padding: 14px;
-    margin-bottom: 12px;
-    text-align: center;
-  }
-  .eq { font-size: 1.15rem; font-weight: 700; direction: ltr; margin-top: 6px; color: #0f172a; }
-  .badge { display: inline-block; background: #e0f2fe; color: #0369a1; padding: 3px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; margin-bottom: 6px; }
-  .status-bar { margin-top: 10px; font-weight: 700; color: #0f172a; background: #fef9c3; border: 1px solid #fde047; padding: 8px 14px; border-radius: 8px; font-size: 0.92rem; text-align: center; }
-  .bubble { animation: rise 1.4s infinite ease-in; opacity: 0; }
-  @keyframes rise {
-    0% { transform: translateY(0); opacity: 0.9; }
-    100% { transform: translateY(-52px); opacity: 0; }
-  }
-  footer {
-    text-align: center;
-    margin-top: 24px;
-    padding: 14px;
-    color: var(--muted);
-    font-size: 0.9rem;
-    border-top: 1px solid var(--border);
-  }
+  body { background: #f4f7fb; color: #1e293b; min-height: 100vh; display: flex; flex-direction: column; }
+  header { background: linear-gradient(135deg, #0f172a, #0369a1); color: #fff; padding: 30px 20px; text-align: center; }
+  header h1 { font-size: 1.7rem; margin-bottom: 6px; }
+  header p { opacity: 0.9; margin-bottom: 14px; }
+  .back-btn { display: inline-block; background: rgba(255,255,255,0.18); color: #fff; text-decoration: none; padding: 7px 16px; border-radius: 999px; font-weight: 600; font-size: 0.9rem; border: 1px solid rgba(255,255,255,0.35); }
+  main { max-width: 900px; width: 100%; margin: 28px auto; padding: 0 16px; flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; align-content: start; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); }
+  .card h2 { font-size: 1.15rem; color: #0f172a; }
+  .card p { font-size: 0.9rem; color: #64748b; flex: 1; }
+  .btn { display: block; text-align: center; background: #0284c7; color: #fff; text-decoration: none; padding: 10px; border-radius: 10px; font-weight: 700; }
+  .btn:hover { background: #0369a1; }
+  footer { text-align: center; padding: 16px; color: #64748b; font-size: 0.85rem; border-top: 1px solid #e2e8f0; }
 </style>
 </head>
 <body>
-
 <header>
-  <h1>تفاعل حمض كلور الماء مع كربونات الكالسيوم (CaCO₃)</h1>
-  <div class="sub">الأستاذ عبد اللطيف للفيزياء — السنة الرابعة متوسط (4AM) | واتساب: <span dir="ltr">0776374719</span></div>
-  <a class="back-btn" href="index.html">← العودة إلى محاكيات السنة الرابعة</a>
+  <h1>محاكيات السنة الرابعة متوسط (4AM)</h1>
+  <p>الأستاذ عبد اللطيف للفيزياء</p>
+  <a class="back-btn" href="https://abdellatifphysic.github.io/physics/">← العودة إلى البوابة الرئيسية</a>
 </header>
-
-<div class="container">
-  <div class="tabs">
-    <button class="tab-btn active" onclick="showTab('exp')">1. التجربة (الوثيقة 04)</button>
-    <button class="tab-btn" onclick="showTab('tests')">2. الكشف عن النواتج (الوثيقة 05)</button>
-    <button class="tab-btn" onclick="showTab('eq')">3. المعادلات الكيميائية</button>
-    <button class="tab-btn" onclick="showTab('quiz')">4. تقويم الموارد المعرفية</button>
+<main>
+  <div class="card">
+    <h2>⚡ التحليل الكهربائي البسيط لكلور الزنك</h2>
+    <p>تفسير حركة الشوارد نحو المسريين وتحولها إلى ذرات مع دليل المعادلات النصفية.</p>
+    <a class="btn" href="electrolysis_zncl2_mostefai_v4.html">تشغيل المحاكاة</a>
   </div>
-
-  <!-- 1. التجربة -->
-  <div id="exp" class="panel active">
-    <h2>الوثيقة 04: تفاعل حمض كلور الماء مع كربونات الكالسيوم</h2>
-    <div class="controls">
-      <button class="btn" id="startExpBtn" onclick="startExperiment()">فتح الصنبور وسكب حمض كلور الماء</button>
-      <button class="btn reset" onclick="resetExperiment()">إعادة التجربة</button>
-    </div>
-
-    <div class="lab-box">
-      <svg viewBox="0 0 650 320" width="650" height="320">
-        <!-- قمع السكب -->
-        <rect x="130" y="18" width="54" height="58" rx="4" fill="#fff" stroke="#334155" stroke-width="2.5"/>
-        <rect id="funnelAcid" x="132" y="34" width="50" height="40" fill="#fde047" opacity="0.75"/>
-        <text x="80" y="45" font-size="13" font-weight="bold" fill="#0f172a">حمض كلور</text>
-        <text x="95" y="62" font-size="13" font-weight="bold" fill="#0f172a">الماء</text>
-        <!-- الصنبور -->
-        <rect x="152" y="76" width="10" height="35" fill="#fff" stroke="#334155" stroke-width="2"/>
-        <line x1="138" y1="92" x2="176" y2="92" stroke="#a21caf" stroke-width="6" stroke-linecap="round"/>
-        <text x="90" y="96" font-size="12" font-weight="bold" fill="#701a75">صنبور</text>
-        <!-- قطرات الحمض -->
-        <circle id="drop" cx="157" cy="118" r="4" fill="#eab308" opacity="0"/>
-
-        <!-- الدورق -->
-        <path d="M138 112 L138 168 A78 78 0 1 0 218 168 L218 112 Z" fill="#fff" stroke="#334155" stroke-width="3"/>
-        <!-- المحلول داخل الدورق -->
-        <path d="M108 232 A74 74 0 0 0 248 232 Z" fill="#fef08a" opacity="0.55"/>
-        <!-- السدادة -->
-        <rect x="134" y="106" width="88" height="22" rx="3" fill="#475569"/>
-        <!-- قطعة الطباشير -->
-        <rect id="chalkPiece" x="136" y="264" width="84" height="16" rx="6" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
-        <text x="242" y="276" font-size="13" font-weight="bold" fill="#0f172a">قطعة طبشور (CaCO₃)</text>
-
-        <!-- فقاعات الفوران -->
-        <g id="bubblesGroup" opacity="0">
-          <circle class="bubble" cx="150" cy="260" r="3.5" fill="#0284c7" style="animation-delay:0s"/>
-          <circle class="bubble" cx="168" cy="258" r="4" fill="#0284c7" style="animation-delay:0.3s"/>
-          <circle class="bubble" cx="188" cy="260" r="3" fill="#0284c7" style="animation-delay:0.6s"/>
-          <circle class="bubble" cx="204" cy="256" r="4.5" fill="#0284c7" style="animation-delay:0.9s"/>
-          <circle class="bubble" cx="176" cy="255" r="3.5" fill="#0284c7" style="animation-delay:0.2s"/>
-        </g>
-
-        <!-- المحرار -->
-        <rect x="176" y="128" width="8" height="105" rx="4" fill="#fff" stroke="#334155" stroke-width="1.5"/>
-        <rect id="thermoBar" x="178" y="198" width="4" height="35" fill="#dc2626"/>
-        <circle cx="180" cy="233" r="6" fill="#dc2626"/>
-        <text id="tempText" x="200" y="185" font-size="13" font-weight="bold" fill="#b91c1c">22 °C</text>
-
-        <!-- أنبوب انطلاق الغاز -->
-        <path d="M198 112 L198 66 L310 66 L488 212 L488 265" fill="none" stroke="#64748b" stroke-width="7" stroke-linejoin="round"/>
-        <path d="M198 112 L198 66 L310 66 L488 212 L488 265" fill="none" stroke="#f8fafc" stroke-width="3" stroke-linejoin="round"/>
-        <text x="340" y="55" font-size="13" font-weight="bold" fill="#0369a1">غاز ثنائي أكسيد الكربون (CO₂)</text>
-
-        <!-- كأس رائق الكلس -->
-        <path d="M442 195 L452 285 L524 285 L534 195" fill="none" stroke="#334155" stroke-width="3"/>
-        <path id="limeWater" d="M448 228 L454 283 L522 283 L528 228 Z" fill="#e0f2fe" opacity="0.85"/>
-        <text x="456" y="182" font-size="14" font-weight="bold" fill="#3f6212">رائق الكلس</text>
-        <g id="limeBubbles" opacity="0">
-          <circle class="bubble" cx="484" cy="272" r="3" fill="#64748b" style="animation-delay:0.1s"/>
-          <circle class="bubble" cx="494" cy="272" r="3.5" fill="#64748b" style="animation-delay:0.5s"/>
-        </g>
-      </svg>
-
-      <div id="expStatus" class="status-bar">الحالة: قبل بدء التجربة — اضغط على زر «فتح الصنبور وسكب حمض كلور الماء».</div>
-    </div>
-
-    <div class="obs-grid">
-      <div class="obs-card"><strong>1. الفوران والحرارة:</strong> حدوث فوران شديد داخل الدورق مع ارتفاع درجة الحرارة.</div>
-      <div class="obs-card"><strong>2. قطعة الطباشير:</strong> زوال وتآكل قطعة الطباشير (CaCO₃) تدريجياً.</div>
-      <div class="obs-card"><strong>3. رائق الكلس:</strong> تعكّر رائق الكلس دليل على انطلاق غاز ثنائي أكسيد الكربون (CO₂).</div>
-    </div>
+  <div class="card">
+    <h2>🧪 تفاعل حمض كلور الماء مع الحديد</h2>
+    <p>التجربة والكشف عن غاز الهيدروجين وشوارد الكلور والحديد الثنائي مع المعادلات.</p>
+    <a class="btn" href="hclfer.html">تشغيل المحاكاة</a>
   </div>
-
-  <!-- 2. الكشف عن النواتج -->
-  <div id="tests" class="panel">
-    <h2>الوثيقة 05: الكشف عن شوارد المحلول الناتج (كلور الكالسيوم الثنائي)</h2>
-    <div class="tests-grid">
-      <div class="test-box">
-        <span class="badge">الأنبوب 01 — الكشف عن شوارد الكلور (Cl⁻)</span>
-        <div class="tube-wrap">
-          <div class="tube">
-            <div class="liquid"></div>
-            <div id="ppt1" class="precipitate"></div>
-          </div>
-        </div>
-        <button class="btn" onclick="addAgNO3()">إضافة نترات الفضة</button>
-        <button class="btn reset" onclick="exposeLight()" id="lightBtn" style="display:none; margin-top:6px;">تعريض للضوء</button>
-        <p id="res1" style="margin-top:10px; font-size:0.9rem; color:#334155;">اضغط لإضافة كاشف نترات الفضة.</p>
-      </div>
-
-      <div class="test-box">
-        <span class="badge">الأنبوب 02 — الكشف عن شوارد الكالسيوم (Ca²⁺)</span>
-        <div class="tube-wrap">
-          <div class="tube">
-            <div class="liquid"></div>
-            <div id="ppt2" class="precipitate"></div>
-          </div>
-        </div>
-        <button class="btn" onclick="addNa2CO3()">إضافة كربونات الصوديوم</button>
-        <p id="res2" style="margin-top:10px; font-size:0.9rem; color:#334155;">اضغط لإضافة كاشف كربونات الصوديوم.</p>
-      </div>
-    </div>
-    <div class="status-bar" style="margin-top:14px;">المحلول الناتج: محلول كلور الكالسيوم الثنائي <span dir="ltr">(Ca²⁺, 2Cl⁻)</span></div>
+  <div class="card">
+    <h2>⚗️ تفاعل محلول ملحي مع معدن</h2>
+    <p>تفاعل محلول كبريتات النحاس مع الحديد والكشف عن النواتج مع المعادلات والتفسير المجهري.</p>
+    <a class="btn" href="kibritate.html">تشغيل المحاكاة</a>
   </div>
-
-  <!-- 3. المعادلات -->
-  <div id="eq" class="panel">
-    <h2>معادلة التفاعل الكيميائي (انحفاظ الشحنات وانحفاظ الكتلة)</h2>
-    <div class="eq-box">
-      <span class="badge">المعادلة بالصيغة الشاردية</span>
-      <div class="eq">CaCO₃(s) + 2(H⁺, Cl⁻)(aq) ⟶ (Ca²⁺, 2Cl⁻)(aq) + CO₂(g) + H₂O(l)</div>
-    </div>
-    <div class="eq-box">
-      <span class="badge">المعادلة بالصيغة الإحصائية</span>
-      <div class="eq">CaCO₃(s) + 2HCl(aq) ⟶ CaCl₂(aq) + H₂O(l) + CO₂(g)</div>
-    </div>
+  <div class="card">
+    <h2>🫧 تفاعل حمض كلور الماء مع كربونات الكالسيوم</h2>
+    <p>فوران الطباشير، تعكر رائق الكلس بغاز CO₂، والكشف عن شوارد الكلور والكالسيوم مع المعادلات.</p>
+    <a class="btn" href="himdimilh.html">تشغيل المحاكاة</a>
   </div>
-
-  <!-- 4. تقويم الموارد -->
-  <div id="quiz" class="panel">
-    <h2>تقويم الموارد المعرفية وحلّه</h2>
-    <div class="eq-box" style="text-align:right;">
-      <p><strong>1. حدّد الأفراد المتفاعلة والأفراد الناتجة في المعادلة الأولى (تفاعل الزنك مع حمض كلور الماء):</strong></p>
-      <div class="eq" style="text-align:center;">Zn(s) + 2(H⁺, Cl⁻)(aq) ⟶ ................ + ................</div>
-      <p style="margin-top:12px;"><strong>2. أكمل المعادلة الثانية (تفاعل الألمنيوم مع حمض كلور الماء):</strong></p>
-      <div class="eq" style="text-align:center;">2Al(s) + 6(H⁺, Cl⁻)(aq) ⟶ ................ + ................</div>
-    </div>
-    <div style="text-align:center; margin-bottom:12px;">
-      <button class="btn success" onclick="toggleSolution()">إظهار / إخفاء حل التقويم</button>
-    </div>
-    <div id="quizSol" style="display:none;">
-      <div class="eq-box" style="text-align:right; background:#f0fdf4; border-right-color:#15803d;">
-        <p><strong>• الأفراد المتفاعلة في المعادلة 1:</strong> ذرة الزنك (<span dir="ltr">Zn</span>)، شاردة الهيدروجين (<span dir="ltr">H⁺</span>)، شاردة الكلور (<span dir="ltr">Cl⁻</span>).</p>
-        <p style="margin-top:6px;"><strong>• الأفراد الناتجة في المعادلة 1:</strong> شاردة الزنك (<span dir="ltr">Zn²⁺</span>)، جزيء الهيدروجين (<span dir="ltr">H₂</span>)، شاردة الكلور (<span dir="ltr">Cl⁻</span>).</p>
-        <div class="eq" style="margin-top:12px;">Zn(s) + 2(H⁺, Cl⁻)(aq) ⟶ (Zn²⁺, 2Cl⁻)(aq) + H₂(g)</div>
-        <div class="eq" style="margin-top:8px;">2Al(s) + 6(H⁺, Cl⁻)(aq) ⟶ 2(Al³⁺, 3Cl⁻)(aq) + 3H₂(g)</div>
-      </div>
-    </div>
-  </div>
-</div>
-
+</main>
 <footer>
   جميع الحقوق محفوظة © <strong>الأستاذ عبد اللطيف للفيزياء</strong> — واتساب: <span dir="ltr">0776374719</span>
 </footer>
-
-<script>
-  function showTab(id) {
-    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
-    event.target.classList.add('active');
-  }
-
-  let expTimer = null;
-  function startExperiment() {
-    if (expTimer) return;
-    document.getElementById('startExpBtn').disabled = true;
-    document.getElementById('bubblesGroup').setAttribute('opacity', '1');
-    document.getElementById('limeBubbles').setAttribute('opacity', '1');
-    document.getElementById('drop').setAttribute('opacity', '1');
-    document.getElementById('expStatus').textContent = 'الحالة: يحدث فوران شديد، ترتفع درجة الحرارة، ويتعكّر رائق الكلس دلالة على انطلاق غاز CO₂!';
-
-    let step = 0;
-    expTimer = setInterval(() => {
-      step++;
-      const chalk = document.getElementById('chalkPiece');
-      const w = Math.max(18, 84 - step * 3);
-      chalk.setAttribute('width', w);
-      chalk.setAttribute('x', 136 + (84 - w) / 2);
-
-      const acid = document.getElementById('funnelAcid');
-      acid.setAttribute('height', Math.max(6, 40 - step * 1.6));
-      acid.setAttribute('y', 34 + Math.min(34, step * 1.6));
-
-      const temp = Math.min(36, 22 + Math.floor(step * 0.7));
-      document.getElementById('tempText').textContent = temp + ' °C';
-      document.getElementById('thermoBar').setAttribute('height', Math.min(72, 35 + step * 1.8));
-      document.getElementById('thermoBar').setAttribute('y', Math.max(161, 198 - step * 1.8));
-
-      const lime = document.getElementById('limeWater');
-      if (step > 4) lime.setAttribute('fill', '#cbd5e1');
-      if (step > 10) lime.setAttribute('fill', '#f1f5f9');
-
-      if (step >= 22) {
-        clearInterval(expTimer);
-        expTimer = null;
-        document.getElementById('drop').setAttribute('opacity', '0');
-        document.getElementById('expStatus').textContent = 'انتهى التفاعل: زالت قطعة الطباشير تقريباً، تعكّر رائق الكلس بغاز CO₂، وتكوّن محلول كلور الكالسيوم الثنائي.';
-      }
-    }, 220);
-  }
-
-  function resetExperiment() {
-    if (expTimer) { clearInterval(expTimer); expTimer = null; }
-    document.getElementById('startExpBtn').disabled = false;
-    document.getElementById('bubblesGroup').setAttribute('opacity', '0');
-    document.getElementById('limeBubbles').setAttribute('opacity', '0');
-    document.getElementById('drop').setAttribute('opacity', '0');
-    const chalk = document.getElementById('chalkPiece');
-    chalk.setAttribute('width', '84'); chalk.setAttribute('x', '136');
-    const acid = document.getElementById('funnelAcid');
-    acid.setAttribute('height', '40'); acid.setAttribute('y', '34');
-    document.getElementById('tempText').textContent = '22 °C';
-    document.getElementById('thermoBar').setAttribute('height', '35');
-    document.getElementById('thermoBar').setAttribute('y', '198');
-    document.getElementById('limeWater').setAttribute('fill', '#e0f2fe');
-    document.getElementById('expStatus').textContent = 'الحالة: قبل بدء التجربة — اضغط على زر «فتح الصنبور وسكب حمض كلور الماء».';
-  }
-
-  function addAgNO3() {
-    const p = document.getElementById('ppt1');
-    p.style.height = '34px';
-    p.style.background = '#f1f5f9';
-    document.getElementById('lightBtn').style.display = 'inline-block';
-    document.getElementById('res1').textContent = 'تشكّل راسب أبيض. اضغط «تعريض للضوء» للملاحظة النهائية.';
-  }
-
-  function exposeLight() {
-    document.getElementById('ppt1').style.background = '#334155';
-    document.getElementById('res1').innerHTML = '<strong>النتيجة:</strong> راسب أبيض يسوّد بوجود الضوء — دلالة على وجود شوارد الكلور (Cl⁻).';
-  }
-
-  function addNa2CO3() {
-    const p = document.getElementById('ppt2');
-    p.style.height = '34px';
-    p.style.background = '#f8fafc';
-    document.getElementById('res2').innerHTML = '<strong>النتيجة:</strong> راسب أبيض — يدل على وجود شوارد الكالسيوم الثنائي (Ca²⁺).';
-  }
-
-  function toggleSolution() {
-    const el = document.getElementById('quizSol');
-    el.style.display = (el.style.display === 'none') ? 'block' : 'none';
-  }
-</script>
 </body>
 </html>
